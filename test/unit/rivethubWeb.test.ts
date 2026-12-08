@@ -8,7 +8,7 @@ import { onPendingReceiveCode, setPendingReceiveCode } from "../../src/adapters/
 import { withFreshLogin } from "../../src/adapters/rivethub-web/replacements/client/auth";
 import { setDesktopBridge } from "../../src/adapters/rivethub-web/replacements/lib/desktop";
 import { resolveTheme } from "../../src/adapters/rivethub-web/replacements/theme";
-import { appRouteFor, safeAppRoute } from "../../src/adapters/rivethub-web/routes";
+import { appRouteFor, appRoutePath, safeAppRoute } from "../../src/adapters/rivethub-web/routes";
 import { createRpcFetch } from "../../src/adapters/rivethub-web/rpcFetch";
 import { RhTimeoutError } from "../../src/core/rh/bridge";
 import { checkProxyPath } from "../../src/core/rh/proxyPolicy";
@@ -163,6 +163,18 @@ describe("routes and appearance", () => {
     expect(safeAppRoute("/search?q=rhb1%3Aabc%23secret")).toBe("/search");
     expect(safeAppRoute("/sessions/rhb1%3Aabc")).toBeNull();
     for (const value of ["//example.com", "/\\example.com", "https://example.com", "", 3, undefined]) expect(safeAppRoute(value)).toBeNull();
+  });
+
+  it("preserves host query params such as ?machine= when encoding in-app routes", () => {
+    expect(appRoutePath("/extensions/rivethub.t3/memory?machine=env-1", "/")).toBe(
+      "/extensions/rivethub.t3/memory?machine=env-1&at=%2F",
+    );
+    expect(appRoutePath("/extensions/rivethub.t3/memory?machine=env-1", "/search?q=test")).toBe(
+      "/extensions/rivethub.t3/memory?machine=env-1&at=%2Fsearch%3Fq%3Dtest",
+    );
+    expect(appRoutePath("/extensions/rivethub.t3/memory", "/topics")).toBe(
+      "/extensions/rivethub.t3/memory?at=%2Ftopics",
+    );
   });
 
   it("delivers a share code once", () => {

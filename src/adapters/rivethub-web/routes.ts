@@ -49,3 +49,11 @@ export function safeAppRoute(value: unknown): string | null {
   const pathname = route.split("?")[0]!;
   return SHARE_CREDENTIAL.test(decodeURIComponent(pathname)) ? null : pathname;
 }
+
+/** Merges an in-app route into T3's extension path without clobbering existing query params such as `?machine=`. */
+export function appRoutePath(basePath: string, route: string): string {
+  const [pathname = "", search] = basePath.split("?");
+  const params = new URLSearchParams(search);
+  params.set("at", searchValue(route));
+  return `${pathname}?${params.toString()}`;
+}

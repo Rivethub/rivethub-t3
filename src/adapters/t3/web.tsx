@@ -19,7 +19,7 @@ import { ThreadMemoryPanel } from "../../core/ui/ThreadMemoryPanel.tsx";
 import type { HostAppearance } from "../rivethub-web/appearance.ts";
 import { setPendingReceiveCode } from "../rivethub-web/pendingReceive.ts";
 import { RivetHubAppHost } from "../rivethub-web/RivetHubAppHost.tsx";
-import { appRouteFor, safeAppRoute, searchValue } from "../rivethub-web/routes.ts";
+import { appRouteFor, appRoutePath, safeAppRoute, searchValue } from "../rivethub-web/routes.ts";
 
 type ThreadRef = PluginPanelProps["threadRef"];
 type OpenDraftOptions = NonNullable<Parameters<WebPluginHost["threads"]["openDraft"]>[0]>;
@@ -224,7 +224,7 @@ export function activateRivetHubWeb(host: WebPluginHost): void {
   // Not in the SDK snapshot yet, and absent on older hosts.
   const appearance = (host as { readonly appearance?: HostAppearance }).appearance;
   const openAppRoute = (route: string) =>
-    host.navigation.open(`${host.routes.path("memory")}?at=${encodeURIComponent(route)}`);
+    host.navigation.open(appRoutePath(host.routes.path("memory"), route));
 
   function MemoryRoute({ search }: PluginRouteProps) {
     const intent = search.intent === undefined ? null : String(search.intent);
