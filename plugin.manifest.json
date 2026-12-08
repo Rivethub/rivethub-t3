@@ -1,0 +1,13 @@
+{
+  "id": "rivethub.t3",
+  "apiVersion": 1,
+  "name": "RivetHub Memory",
+  "version": "0.1.0",
+  "description": "Local-first AI memory, cross-harness session recall & resume, and encrypted Hub/user-to-user sharing for T3 Code.",
+  "sourceUrl": "https://github.com/Rivethub/rivethub-t3",
+  "permissions": ["ui", "routing", "actions", "server:services"],
+  "entries": {
+    "web": "web.js",
+    "server": "server.js"
+  }
+}

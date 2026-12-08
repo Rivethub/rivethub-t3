@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "react"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "baseUrl": ".",
+    "paths": {
+      "@t3tools/plugin-sdk": ["./vendor/t3-plugin-sdk/plugin-sdk/index.d.ts"],
+      "@t3tools/plugin-sdk/web": ["./vendor/t3-plugin-sdk/plugin-sdk/web.d.ts"],
+      "@t3tools/plugin-sdk/server": ["./vendor/t3-plugin-sdk/plugin-sdk/server.d.ts"],
+      "@t3tools/plugin-sdk/contracts": ["./vendor/t3-plugin-sdk/plugin-sdk/contracts.d.ts"],
+      "@t3tools/plugin-sdk/desktop": ["./vendor/t3-plugin-sdk/plugin-sdk/desktop.d.ts"],
+      "@t3tools/plugin-sdk/common": ["./vendor/t3-plugin-sdk/plugin-sdk/common.d.ts"],
+      "@t3tools/plugin-sdk/*": ["./vendor/t3-plugin-sdk/plugin-sdk/*"],
+      "@t3tools/contracts": ["./vendor/t3-plugin-sdk/contracts/index.d.ts"],
+      "@t3tools/contracts/*": ["./vendor/t3-plugin-sdk/contracts/*"],
+      "@t3tools/shared/*": ["./vendor/t3-plugin-sdk/shared/*"],
+      "@t3tools/provider-core": ["./vendor/t3-plugin-sdk/provider-core/index.d.ts"],
+      "@t3tools/provider-core/*": ["./vendor/t3-plugin-sdk/provider-core/*"]
+    }
+  },
+  "include": ["src", "test", "scripts"]
+}
