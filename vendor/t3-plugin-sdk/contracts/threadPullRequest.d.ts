@@ -6,7 +6,10 @@ export declare const ThreadLinkedPullRequest: Schema.Struct<{
     readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>;
 export type ThreadLinkedPullRequest = typeof ThreadLinkedPullRequest.Type;
-/** stack-dismissed hides an unlinked native member and prevents sync from re-adding it. */
+/**
+ * stack-dismissed hides an unlinked native stack member or branch pull request, so neither sync
+ * nor the branch fallback brings it back.
+ */
 export declare const ThreadPullRequestLinkSource: Schema.Literals<readonly ["manual", "created", "agent", "stack", "stack-dismissed"]>;
 export type ThreadPullRequestLinkSource = typeof ThreadPullRequestLinkSource.Type;
 export declare const ThreadPullRequestSnapshot: Schema.Struct<{

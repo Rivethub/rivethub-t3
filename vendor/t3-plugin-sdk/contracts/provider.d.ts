@@ -61,7 +61,13 @@ export declare const ProviderSendTurnInput: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>;
     readonly interactionMode: Schema.optional<Schema.Literals<readonly ["default", "plan"]>>;
 }>;
@@ -110,6 +116,68 @@ declare const ProviderMcpSignInError_base: Schema.Class<ProviderMcpSignInError, 
 export declare class ProviderMcpSignInError extends ProviderMcpSignInError_base {
     get message(): string;
 }
+/**
+ * Why the gateway can't serve a server. `turned-off`: switched off in settings, which still
+ * lists it so a sign-in it holds can be signed out; `labs-off`: the MCP gateway Labs setting is off;
+ * `runs-locally`: a command server, which agents start themselves; `insecure-address`: plain
+ * HTTP to another machine, where T3 won't send a credential.
+ */
+export declare const McpGatewayUnavailableReason: Schema.Literals<readonly ["turned-off", "labs-off", "runs-locally", "insecure-address"]>;
+export type McpGatewayUnavailableReason = typeof McpGatewayUnavailableReason.Type;
+/** One configured server as the gateway sees it. Never carries a secret, token or header. */
+export declare const McpGatewayServer: Schema.Struct<{
+    readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    /** Its URL or command line, never a secret. */
+    readonly summary: Schema.String;
+    /** Absent when agents reach it through the gateway once T3 signs it in. */
+    readonly unavailable: Schema.optionalKey<Schema.Literals<readonly ["turned-off", "labs-off", "runs-locally", "insecure-address"]>>;
+    /** Its icon as a small data URL: the one it advertises, else its site's favicon. */
+    readonly icon: Schema.optionalKey<Schema.String>;
+    /**
+     * T3's own sign-in: `no-sign-in` when the server answers but offers no OAuth sign-in (or runs as
+     * a command), `unreachable` when nothing answered to tell.
+     */
+    readonly signIn: Schema.Literals<readonly ["signed-in", "signed-out", "no-sign-in", "unreachable"]>;
+}>;
+export type McpGatewayServer = typeof McpGatewayServer.Type;
+export declare const McpGatewayServers: Schema.Struct<{
+    /** The MCP gateway Labs setting. */
+    readonly enabled: Schema.Boolean;
+    readonly servers: Schema.$Array<Schema.Struct<{
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        /** Its URL or command line, never a secret. */
+        readonly summary: Schema.String;
+        /** Absent when agents reach it through the gateway once T3 signs it in. */
+        readonly unavailable: Schema.optionalKey<Schema.Literals<readonly ["turned-off", "labs-off", "runs-locally", "insecure-address"]>>;
+        /** Its icon as a small data URL: the one it advertises, else its site's favicon. */
+        readonly icon: Schema.optionalKey<Schema.String>;
+        /**
+         * T3's own sign-in: `no-sign-in` when the server answers but offers no OAuth sign-in (or runs as
+         * a command), `unreachable` when nothing answered to tell.
+         */
+        readonly signIn: Schema.Literals<readonly ["signed-in", "signed-out", "no-sign-in", "unreachable"]>;
+    }>>;
+}>;
+export type McpGatewayServers = typeof McpGatewayServers.Type;
+/** Each configured server's icon by name, for its tools in a transcript. */
+export declare const McpServerIcons: Schema.Struct<{
+    readonly icons: Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.String>;
+}>;
+export type McpServerIcons = typeof McpServerIcons.Type;
+export declare const McpGatewayServerInput: Schema.Struct<{
+    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type McpGatewayServerInput = typeof McpGatewayServerInput.Type;
+export declare const McpGatewaySignInStartResult: Schema.Struct<{
+    readonly authorizationUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type McpGatewaySignInStartResult = typeof McpGatewaySignInStartResult.Type;
+export declare const McpGatewaySignInCompleteInput: Schema.Struct<{
+    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    /** The address the browser was sent to after approving, usually a localhost page. */
+    readonly callbackUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type McpGatewaySignInCompleteInput = typeof McpGatewaySignInCompleteInput.Type;
 declare const ProviderUploadFeedbackError_base: Schema.Class<ProviderUploadFeedbackError, Schema.TaggedStruct<"ProviderUploadFeedbackError", {
     readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
     readonly cause: Schema.optional<Schema.Defect>;

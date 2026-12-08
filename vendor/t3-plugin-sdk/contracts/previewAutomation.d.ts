@@ -24,6 +24,10 @@ export type PreviewAutomationLoadError = typeof PreviewAutomationLoadError.Type;
 export declare const PreviewAutomationStatus: Schema.Struct<{
     readonly available: Schema.Boolean;
     readonly visible: Schema.Boolean;
+    /** Set when `visible` is false for an open tab, so an agent can tell the user where to find it. */
+    readonly notVisibleReason: Schema.optional<Schema.String>;
+    /** Set when a connected desktop app did not take the tab, so it lacks the user's browser profile. */
+    readonly profileWarning: Schema.optional<Schema.String>;
     readonly tabId: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly url: Schema.NullOr<Schema.String>;
     readonly title: Schema.NullOr<Schema.String>;
@@ -42,6 +46,7 @@ export declare const PreviewAutomationStatus: Schema.Struct<{
         readonly type: Schema.String;
         readonly message: Schema.String;
         readonly defaultValue: Schema.String;
+        readonly authChallengeId: Schema.optional<Schema.String>;
     }>>>;
     readonly viewportSetting: Schema.optional<Schema.Union<readonly [Schema.TaggedStruct<"fill", {}>, Schema.Struct<{
         readonly _tag: Schema.tag<"freeform">;
@@ -89,6 +94,7 @@ export type PreviewAutomationStatus = typeof PreviewAutomationStatus.Type;
 export declare const PreviewAutomationDialogInput: Schema.Struct<{
     readonly accept: Schema.Boolean;
     readonly promptText: Schema.optional<Schema.String>;
+    readonly authChallengeId: Schema.optional<Schema.String>;
     readonly tabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type PreviewAutomationDialogInput = typeof PreviewAutomationDialogInput.Type;
@@ -207,7 +213,7 @@ export declare const PreviewAutomationDragInput: Schema.Struct<{
 }>;
 export type PreviewAutomationDragInput = typeof PreviewAutomationDragInput.Type;
 export declare const PreviewAutomationUploadInput: Schema.Struct<{
-    readonly paths: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly paths: Schema.$Array<Schema.String>;
     readonly selector: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly locator: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly timeoutMs: Schema.optional<Schema.Int>;
@@ -224,7 +230,7 @@ export declare const PreviewAutomationTypeInput: Schema.Struct<{
 }>;
 export type PreviewAutomationTypeInput = typeof PreviewAutomationTypeInput.Type;
 export declare const PreviewAutomationPressInput: Schema.Struct<{
-    readonly key: Schema.String;
+    readonly key: Schema.Union<readonly [Schema.Literal<" ">, Schema.String]>;
     readonly modifiers: Schema.optional<Schema.$Array<Schema.Literals<readonly ["Alt", "Control", "Meta", "Shift"]>>>;
     readonly tabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
@@ -279,14 +285,14 @@ export declare const PreviewAutomationActInputs: {
         readonly tabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>;
     readonly upload: Schema.Struct<{
-        readonly paths: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly paths: Schema.$Array<Schema.String>;
         readonly selector: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly locator: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly timeoutMs: Schema.optional<Schema.Int>;
         readonly tabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>;
     readonly press: Schema.Struct<{
-        readonly key: Schema.String;
+        readonly key: Schema.Union<readonly [Schema.Literal<" ">, Schema.String]>;
         readonly modifiers: Schema.optional<Schema.$Array<Schema.Literals<readonly ["Alt", "Control", "Meta", "Shift"]>>>;
         readonly tabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>;
@@ -331,23 +337,12 @@ export type PreviewAutomationEvaluateInput = typeof PreviewAutomationEvaluateInp
 export declare const PreviewAutomationWaitForInput: Schema.Struct<{
     readonly selector: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly locator: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
-    readonly text: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly text: Schema.optional<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
     readonly urlIncludes: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly timeoutMs: Schema.optional<Schema.Int>;
     readonly tabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type PreviewAutomationWaitForInput = typeof PreviewAutomationWaitForInput.Type;
-export declare const PreviewAutomationElement: Schema.Struct<{
-    readonly tag: Schema.String;
-    readonly role: Schema.NullOr<Schema.String>;
-    readonly name: Schema.String;
-    readonly selector: Schema.String;
-    readonly x: Schema.Number;
-    readonly y: Schema.Number;
-    readonly width: Schema.Number;
-    readonly height: Schema.Number;
-}>;
-export type PreviewAutomationElement = typeof PreviewAutomationElement.Type;
 export declare const PreviewAutomationConsoleEntry: Schema.Struct<{
     readonly level: Schema.String;
     readonly text: Schema.String;
@@ -383,16 +378,6 @@ export declare const PreviewAutomationSnapshot: Schema.Struct<{
         readonly description: Schema.String;
     }>>;
     readonly visibleText: Schema.String;
-    readonly interactiveElements: Schema.$Array<Schema.Struct<{
-        readonly tag: Schema.String;
-        readonly role: Schema.NullOr<Schema.String>;
-        readonly name: Schema.String;
-        readonly selector: Schema.String;
-        readonly x: Schema.Number;
-        readonly y: Schema.Number;
-        readonly width: Schema.Number;
-        readonly height: Schema.Number;
-    }>>;
     readonly accessibilityTree: Schema.Unknown;
     readonly consoleEntries: Schema.$Array<Schema.Struct<{
         readonly level: Schema.String;
@@ -449,16 +434,6 @@ export declare const PreviewAutomationSnapshotMetadata: Schema.Struct<{
         readonly description: Schema.String;
     }>>;
     readonly visibleText: Schema.String;
-    readonly interactiveElements: Schema.$Array<Schema.Struct<{
-        readonly tag: Schema.String;
-        readonly role: Schema.NullOr<Schema.String>;
-        readonly name: Schema.String;
-        readonly selector: Schema.String;
-        readonly x: Schema.Number;
-        readonly y: Schema.Number;
-        readonly width: Schema.Number;
-        readonly height: Schema.Number;
-    }>>;
     readonly accessibilityTree: Schema.Unknown;
     readonly consoleEntries: Schema.$Array<Schema.Struct<{
         readonly level: Schema.String;

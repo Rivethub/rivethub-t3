@@ -74,6 +74,8 @@ export declare const ManagedPolicyLimits: Schema.Struct<{
     readonly browserCookieImport: Schema.optionalKey<Schema.Boolean>;
     /** `false` turns the preview tunnel off: no client reaches this machine's loopback ports. */
     readonly previewTunnel: Schema.optionalKey<Schema.Boolean>;
+    /** `false` turns a project's `worktreeLayout` commands off: none runs, approved or not. */
+    readonly worktreeLayoutCommands: Schema.optionalKey<Schema.Boolean>;
     readonly providers: Schema.optionalKey<Schema.Struct<{
         /** Only these drivers run; instances of any other driver show as unavailable. */
         readonly allowedDrivers: Schema.optionalKey<Schema.NonEmptyArray<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">>>;
@@ -106,6 +108,7 @@ export declare const ManagedPolicySummaryLimits: Schema.Struct<{
     readonly telemetry: Schema.optionalKey<Schema.Boolean>;
     readonly browserCookieImport: Schema.optionalKey<Schema.Boolean>;
     readonly previewTunnel: Schema.optionalKey<Schema.Boolean>;
+    readonly worktreeLayoutCommands: Schema.optionalKey<Schema.Boolean>;
     readonly providers: Schema.optionalKey<Schema.Struct<{
         /** Absent means every driver is allowed. */
         readonly allowedDrivers: Schema.optionalKey<Schema.NonEmptyArray<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">>>;
@@ -151,6 +154,8 @@ export declare const ManagedPolicyDocument: Schema.Struct<{
         readonly browserCookieImport: Schema.optionalKey<Schema.Boolean>;
         /** `false` turns the preview tunnel off: no client reaches this machine's loopback ports. */
         readonly previewTunnel: Schema.optionalKey<Schema.Boolean>;
+        /** `false` turns a project's `worktreeLayout` commands off: none runs, approved or not. */
+        readonly worktreeLayoutCommands: Schema.optionalKey<Schema.Boolean>;
         readonly providers: Schema.optionalKey<Schema.Struct<{
             /** Only these drivers run; instances of any other driver show as unavailable. */
             readonly allowedDrivers: Schema.optionalKey<Schema.NonEmptyArray<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">>>;
@@ -190,6 +195,7 @@ export declare const ManagedPolicySummary: Schema.Struct<{
         readonly telemetry: Schema.optionalKey<Schema.Boolean>;
         readonly browserCookieImport: Schema.optionalKey<Schema.Boolean>;
         readonly previewTunnel: Schema.optionalKey<Schema.Boolean>;
+        readonly worktreeLayoutCommands: Schema.optionalKey<Schema.Boolean>;
         readonly providers: Schema.optionalKey<Schema.Struct<{
             /** Absent means every driver is allowed. */
             readonly allowedDrivers: Schema.optionalKey<Schema.NonEmptyArray<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">>>;
@@ -232,6 +238,7 @@ declare const CAPABILITY_LABELS: {
     readonly webhookTasks: "webhook tasks";
     readonly browserCookieImport: "importing browser cookies";
     readonly previewTunnel: "opening this machine's local servers on other devices";
+    readonly worktreeLayoutCommands: "project worktree layout commands";
 };
 /** Why a capability is unavailable on an environment with `summary`, or undefined when allowed. */
 export declare function managedCapabilityDenial(summary: ManagedPolicySummary | undefined, capability: keyof typeof CAPABILITY_LABELS): string | undefined;

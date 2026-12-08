@@ -1,9 +1,12 @@
+import { createClient } from "@rivethub/client";
 import * as Schema from "effect/Schema";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createRpcFetch } from "../../src/adapters/rivethub-web/rpcFetch";
 import { RhBridge } from "../../src/core/rh/bridge";
 import { RhClient } from "../../src/core/rh/client";
 import { NodeLifecycle } from "../../src/core/rh/nodeLifecycle";
 import { ShareClient } from "../../src/core/rh/shareClient";
+import { createTodayProxy } from "../../src/core/rh/todayProxy";
 import { UpkeepClient } from "../../src/core/rh/upkeepClient";
 import * as Rpc from "../../src/core/rpc/contract";
 
@@ -52,6 +55,28 @@ describe("the local RivetHub node", () => {
     expect(Schema.is(Rpc.EntitiesListResponseSchema)(entities)).toBe(true);
     expect(Schema.is(Rpc.TagsListResponseSchema)(tags)).toBe(true);
     expect(Schema.is(Rpc.UpkeepStatusResponseSchema)(upkeepStatus)).toBe(true);
+  }, 60_000);
+
+  it("serves the RivetHub web client through the proxy", async ({ skip }) => {
+    if (!status.running) skip("Local rh is not running.");
+    const web = createClient({ baseUrl: "", fetch: createRpcFetch(createTodayProxy(bridge)), timeoutMs: 45_000 });
+    const [me, topics, sessions, hubs] = await Promise.all([web.me(), web.topicTree(), web.sessions({ view: "all" }), web.hubs()]);
+    expect(me).toBeTruthy();
+    expect(Array.isArray(topics)).toBe(true);
+    expect(Array.isArray(sessions.items)).toBe(true);
+    expect(hubs.length).toBeGreaterThan(0);
+    await expect(bridge.rawRequest({ method: "POST", path: "/api/auth/login-codes" })).rejects.toMatchObject({ code: "RH_BAD_REQUEST" });
+    await bridge.forceRelogin();
+    await expect(bridge.rawRequest({ method: "GET", path: "/api/me" })).resolves.toMatchObject({ status: 200 });
+  }, 60_000);
+
+  it("answers Today within seconds even when the node cannot build the digest", async ({ skip }) => {
+    if (!status.running) skip("Local rh is not running.");
+    const started = Date.now();
+    const response = await createTodayProxy(bridge)({ method: "GET", path: "/api/today" });
+    expect(response.status).toBe(200);
+    expect(Array.isArray(JSON.parse(response.body).entries)).toBe(true);
+    expect(Date.now() - started).toBeLessThan(8_000);
   }, 60_000);
 
   it("rejects a tampered leaf fingerprint before authenticating", async ({ skip }) => {

@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import type { DatabaseMigrationProgress } from "./server.ts";
 import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 import { EnvironmentId } from "./baseSchemas.ts";
 import type { BrowserImportResult, BrowserImportSource, BrowserImportSourceId } from "./browserImport.ts";
@@ -18,6 +19,8 @@ export interface ContextMenuItem<T extends string = string> {
     disabled?: boolean;
     header?: boolean;
     icon?: string;
+    /** PNG data URL; takes precedence over `icon`. */
+    iconImage?: string;
     separatorBefore?: boolean;
     checked?: boolean;
     children?: readonly ContextMenuItem<T>[];
@@ -36,6 +39,7 @@ export interface ContextMenuItemSchemaType {
     readonly disabled?: boolean;
     readonly header?: boolean;
     readonly icon?: string;
+    readonly iconImage?: string;
     readonly separatorBefore?: boolean;
     readonly checked?: boolean;
     readonly children?: readonly ContextMenuItemSchemaType[];
@@ -467,6 +471,8 @@ export interface DesktopSshEnvironmentBootstrap {
     httpBaseUrl: string;
     wsBaseUrl: string;
     pairingToken: string | null;
+    /** Opaque claim on this exact live forward, returned only when requested. */
+    tunnelClaim?: string;
     remotePort?: number;
     remoteServerKind?: "external" | "managed";
 }
@@ -480,6 +486,7 @@ export declare const DesktopSshEnvironmentBootstrapSchema: Schema.Struct<{
     readonly httpBaseUrl: Schema.String;
     readonly wsBaseUrl: Schema.String;
     readonly pairingToken: Schema.NullOr<Schema.String>;
+    readonly tunnelClaim: Schema.optionalKey<Schema.String>;
     readonly remotePort: Schema.optionalKey<Schema.Number>;
     readonly remoteServerKind: Schema.optionalKey<Schema.Literals<readonly ["external", "managed"]>>;
 }>;
@@ -497,7 +504,9 @@ export declare const DesktopSshPasswordPromptCancelledResultSchema: Schema.Struc
 }>;
 export declare const DesktopSshEnvironmentEnsureOptionsSchema: Schema.Struct<{
     readonly issuePairingToken: Schema.optionalKey<Schema.Boolean>;
+    readonly claimTunnel: Schema.optionalKey<Schema.Boolean>;
 }>;
+export type DesktopSshEnvironmentEnsureOptions = typeof DesktopSshEnvironmentEnsureOptionsSchema.Type;
 export declare const DesktopSshEnvironmentEnsureInputSchema: Schema.Struct<{
     readonly target: Schema.Struct<{
         readonly alias: Schema.String;
@@ -507,6 +516,7 @@ export declare const DesktopSshEnvironmentEnsureInputSchema: Schema.Struct<{
     }>;
     readonly options: Schema.optionalKey<Schema.Struct<{
         readonly issuePairingToken: Schema.optionalKey<Schema.Boolean>;
+        readonly claimTunnel: Schema.optionalKey<Schema.Boolean>;
     }>>;
 }>;
 export declare const DesktopSshEnvironmentEnsureResultSchema: Schema.Union<readonly [Schema.Struct<{
@@ -519,6 +529,7 @@ export declare const DesktopSshEnvironmentEnsureResultSchema: Schema.Union<reado
     readonly httpBaseUrl: Schema.String;
     readonly wsBaseUrl: Schema.String;
     readonly pairingToken: Schema.NullOr<Schema.String>;
+    readonly tunnelClaim: Schema.optionalKey<Schema.String>;
     readonly remotePort: Schema.optionalKey<Schema.Number>;
     readonly remoteServerKind: Schema.optionalKey<Schema.Literals<readonly ["external", "managed"]>>;
 }>, Schema.Struct<{
@@ -664,6 +675,11 @@ export interface DesktopPreviewTabState {
     controller: "human" | "agent" | "none";
     /** A screenshot or stream of the guest is pending, so the client keeps it painting while hidden. */
     capturing: boolean;
+    /** A streamed viewer's panel size, which a fill tab takes while no desktop window shows it. */
+    viewerSize: {
+        readonly width: number;
+        readonly height: number;
+    } | null;
     favicon?: DesktopPreviewFavicon;
     updatedAt: string;
 }
@@ -708,7 +724,7 @@ export interface DesktopPreviewRecordingInputEvent {
 }
 export interface DesktopPreviewWebviewConfig {
     partition: string;
-    /** Sandboxed with contextIsolation off so the picker preload can read the React DevTools hook. */
+    /** Sandboxed and context-isolated; the picker preload reaches React through a function it runs in the page. */
     webPreferences: string;
     /** Absolute file:// preload URL; null requires disabling element picking. */
     preloadUrl: string | null;
@@ -947,6 +963,10 @@ export declare const DesktopPreviewAnnotationSendEnabledInputSchema: Schema.Stru
 export declare const DesktopPreviewArtifactInputSchema: Schema.Struct<{
     readonly path: Schema.String;
 }>;
+export declare const DesktopPreviewReadArtifactInputSchema: Schema.Struct<{
+    readonly artifactId: Schema.String;
+    readonly maxBytes: Schema.Int;
+}>;
 export declare const DesktopPreviewRecordingSaveInputSchema: Schema.Struct<{
     readonly tabId: Schema.String;
     readonly mimeType: Schema.String;
@@ -981,7 +1001,15 @@ export interface DesktopBridge {
         readonly reload: (input?: PluginReloadInput) => Promise<PluginSnapshot>;
         readonly invoke: (input: PluginInvokeInput) => Promise<PluginInvokeResult>;
     };
+    isCustomFrontend?: () => boolean;
+    restoreBundledFrontend?: () => Promise<void>;
+    readonly connectConfig?: {
+        readonly clerkPublishableKey: string;
+        readonly clerkJwtTemplate: string;
+        readonly relayUrl: string;
+    } | null;
     getAppBranding: () => DesktopAppBranding | null;
+    getDatabaseMigrationProgress?: () => Promise<DatabaseMigrationProgress | null>;
     /** `null` until the desktop host has read the login shell's environment; ask again later. */
     getRelayTelemetryEnabled: () => boolean | null;
     getPathForFile: (file: File) => string;
@@ -1019,7 +1047,7 @@ export interface DesktopBridge {
     getClientSettings: () => Promise<ClientSettings | null>;
     setClientSettings: (settings: ClientSettings) => Promise<void>;
     getConnectionCatalog: () => Promise<string | null>;
-    setConnectionCatalog: (catalog: string) => Promise<boolean>;
+    setConnectionCatalog: (catalog: string, sshTunnelClaim?: string) => Promise<boolean>;
     discoverSshHosts: () => Promise<readonly DesktopDiscoveredSshHost[]>;
     resolveSshHost: (alias: string) => Promise<DesktopSshEnvironmentTarget>;
     requestSnapShotPermissions: (includeAccessibility: boolean) => Promise<void>;
@@ -1034,9 +1062,8 @@ export interface DesktopBridge {
     setSnapShotAnimationDestination: (destination: DesktopSnapShotAnimationDestination) => Promise<void>;
     dismissSnapShotAnimation: (id: DesktopSnapShotId) => Promise<void>;
     acknowledgeSnapShot: (id: string) => Promise<void>;
-    ensureSshEnvironment: (target: DesktopSshEnvironmentTarget, options?: {
-        issuePairingToken?: boolean;
-    }) => Promise<DesktopSshEnvironmentBootstrap>;
+    ensureSshEnvironment: (target: DesktopSshEnvironmentTarget, options?: DesktopSshEnvironmentEnsureOptions) => Promise<DesktopSshEnvironmentBootstrap>;
+    releaseSshTunnelClaim: (claim: string) => Promise<void>;
     disconnectSshEnvironment: (target: DesktopSshEnvironmentTarget) => Promise<void>;
     fetchSshEnvironmentDescriptor: (httpBaseUrl: string) => Promise<ExecutionEnvironmentDescriptor>;
     bootstrapSshBearerSession: (httpBaseUrl: string, credential: string) => Promise<AuthAccessTokenResult>;
@@ -1075,6 +1102,8 @@ export interface DesktopBridge {
     openExternal: (url: string) => Promise<boolean>;
     /** Reads http(s) media in the main process, outside renderer CORS and CSP; null on network failure. */
     readMedia: (url: string) => Promise<DesktopMediaRead | null>;
+    /** Writes a PNG from the main process; the renderer's clipboard rejects writes while the window is unfocused. */
+    writeClipboardPng: (png: Uint8Array) => Promise<void>;
     openSystemSettings: (pane: SystemSettingsPane) => Promise<boolean>;
     checkSystemPermission: (pane: SystemSettingsPane) => Promise<boolean>;
     probeRemoteEditors: () => Promise<readonly EditorId[]>;
@@ -1247,6 +1276,8 @@ export interface DesktopPreviewBridge {
     captureScreenshot: (tabId: string) => Promise<DesktopPreviewScreenshotArtifact | PreviewCaptureFailureEncoded>;
     revealArtifact: (path: string) => Promise<void>;
     copyArtifactToClipboard: (path: string) => Promise<void>;
+    /** Reads a capture this app saved, by its artifact id; rejects files over `maxBytes`. */
+    readArtifact: (artifactId: string, maxBytes: number) => Promise<Uint8Array>;
     pictureInPicture: {
         open: (tabId: string) => Promise<void>;
         close: (tabId: string) => Promise<void>;

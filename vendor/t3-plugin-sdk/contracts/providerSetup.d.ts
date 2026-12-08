@@ -109,7 +109,7 @@ export declare const ProviderAuthState: Schema.Struct<{
         readonly accountEmail?: string | undefined;
         readonly canRemove?: boolean | undefined;
     }[], never, never>>;
-    readonly interaction: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
+    readonly interaction: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
         readonly type: Schema.Literal<"browser">;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -133,8 +133,8 @@ export declare const ProviderAuthState: Schema.Struct<{
             readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly secret: Schema.Boolean;
         }>>;
-    }>]>>>, Schema.Unknown, never, never>>;
-    readonly credentialOwner: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["provider", "t3"]>>, Schema.Unknown, never, never>>;
+    }>]>>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
+    readonly credentialOwner: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["provider", "t3"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
 }>;
 export type ProviderAuthState = typeof ProviderAuthState.Type;
 export declare const ProviderAuthCompleteInput: Schema.Struct<{
@@ -281,7 +281,7 @@ export declare const ChatGptHandoffState: Schema.Union<readonly [Schema.Struct<{
             readonly accountEmail?: string | undefined;
             readonly canRemove?: boolean | undefined;
         }[], never, never>>;
-        readonly interaction: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
+        readonly interaction: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
             readonly type: Schema.Literal<"browser">;
             readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -305,8 +305,8 @@ export declare const ChatGptHandoffState: Schema.Union<readonly [Schema.Struct<{
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly secret: Schema.Boolean;
             }>>;
-        }>]>>>, Schema.Unknown, never, never>>;
-        readonly credentialOwner: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["provider", "t3"]>>, Schema.Unknown, never, never>>;
+        }>]>>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
+        readonly credentialOwner: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["provider", "t3"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
     }>;
 }>, Schema.Struct<{
     readonly phase: Schema.Literal<"finished">;

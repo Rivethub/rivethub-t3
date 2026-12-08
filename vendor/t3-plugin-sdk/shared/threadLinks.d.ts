@@ -4,6 +4,7 @@ export declare const THREAD_LINK_PROTOCOL = "t3-thread";
 export interface ThreadLink {
     readonly environmentId: EnvironmentId | null;
     readonly threadId: ThreadId;
+    readonly hosted?: boolean;
 }
 /** Opens the thread from anywhere: the hosted app offers the desktop app, the mobile app, or itself. */
 export declare function hostedThreadLink(ref: ScopedThreadRef, origin?: string): string;
@@ -12,10 +13,12 @@ export declare function hostedThreadLink(ref: ScopedThreadRef, origin?: string):
  * except in a hosted link, which escapes them itself.
  */
 export declare function parseThreadLinkHref(href: string): ThreadLink | null;
-/** The threads a link can name, in its own environment or else the message's: as written, then decoded. */
+/** The threads a link can name, in its own environment or else the message's: as written, then decoded for custom-scheme links. */
 export declare function threadLinkCandidates(link: ThreadLink, messageEnvironmentId: EnvironmentId): ReadonlyArray<ScopedThreadRef>;
 /** A v1 link its message's environment lacks opens a unique match elsewhere; a v2 link never does. */
 export declare function guessThreadLinkRef(link: ThreadLink, refs: ReadonlyArray<ScopedThreadRef>): ScopedThreadRef | null;
+/** A written label as the text a Markdown renderer shows: escapes, entities and emphasis resolved. */
+export declare function threadLinkLabelText(label: string): string;
 /** Without a label, an autolink: clients show the thread's current title. */
 export declare function formatThreadLink(ref: ThreadLink, label?: string): string;
 /** What a person copies out of T3 Code: a Markdown link that opens the thread anywhere. */

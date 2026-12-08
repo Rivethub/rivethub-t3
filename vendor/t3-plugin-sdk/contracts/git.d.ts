@@ -51,7 +51,7 @@ export declare const VcsRef: Schema.Struct<{
     readonly upstreamRef: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly current: Schema.Boolean;
     readonly isDefault: Schema.Boolean;
-    readonly worktreePath: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly worktreePath: Schema.NullOr<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
 }>;
 export type VcsRef = typeof VcsRef.Type;
 declare const GitResolvedPullRequest: Schema.Struct<{
@@ -64,7 +64,7 @@ declare const GitResolvedPullRequest: Schema.Struct<{
 }>;
 export type GitResolvedPullRequest = typeof GitResolvedPullRequest.Type;
 export declare const VcsStatusInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
 }>;
 export type VcsStatusInput = typeof VcsStatusInput.Type;
 export declare const VcsBranchStatus: Schema.Struct<{
@@ -76,26 +76,30 @@ export type VcsBranchStatus = typeof VcsBranchStatus.Type;
 export declare const VcsStatusSubscriptionInput: Schema.Struct<{
     /** Passive observers receive cached remote status without retaining its refresh loop. */
     readonly includeRemote: Schema.optional<Schema.Boolean>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    /** Omit `workingTree.files` from stream payloads; summary counts and digest remain. */
+    readonly omitWorkingTreeFiles: Schema.optional<Schema.Boolean>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
 }>;
 export type VcsStatusSubscriptionInput = typeof VcsStatusSubscriptionInput.Type;
 export declare const VcsPullInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
 }>;
 export type VcsPullInput = typeof VcsPullInput.Type;
 export declare const GitRunStackedActionInput: Schema.Struct<{
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
     readonly commitMessage: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly featureBranch: Schema.optional<Schema.Boolean>;
+    /** The branch the user confirmed; the action fails if the checkout has moved off it. */
+    readonly expectedBranch: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly filePaths: Schema.optional<Schema.$Array<Schema.String>>;
     readonly threadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
     readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
 }>;
 export type GitRunStackedActionInput = typeof GitRunStackedActionInput.Type;
 export declare const VcsListRefsInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly query: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly cursor: Schema.optional<Schema.Int>;
     readonly includeMatchingRemoteRefs: Schema.optional<Schema.Boolean>;
@@ -105,33 +109,33 @@ export declare const VcsListRefsInput: Schema.Struct<{
 }>;
 export type VcsListRefsInput = typeof VcsListRefsInput.Type;
 export declare const VcsCreateWorktreeInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly refName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly newRefName: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly baseRefName: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
-    readonly path: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly path: Schema.NullOr<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
 }>;
 export type VcsCreateWorktreeInput = typeof VcsCreateWorktreeInput.Type;
 export declare const GitPullRequestRefInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>;
 export type GitPullRequestRefInput = typeof GitPullRequestRefInput.Type;
 export declare const GitPreparePullRequestThreadInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly mode: Schema.Literals<readonly ["local", "worktree"]>;
     readonly threadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
 }>;
 export type GitPreparePullRequestThreadInput = typeof GitPreparePullRequestThreadInput.Type;
 export declare const VcsRemoveWorktreeInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
+    readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly force: Schema.optional<Schema.Boolean>;
 }>;
 export type VcsRemoveWorktreeInput = typeof VcsRemoveWorktreeInput.Type;
 export declare const VcsCreateRefInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly refName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly switchRef: Schema.optional<Schema.Boolean>;
 }>;
@@ -141,12 +145,12 @@ export declare const VcsCreateRefResult: Schema.Struct<{
 }>;
 export type VcsCreateRefResult = typeof VcsCreateRefResult.Type;
 export declare const VcsSwitchRefInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly refName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>;
 export type VcsSwitchRefInput = typeof VcsSwitchRefInput.Type;
 export declare const VcsInitInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly kind: Schema.optional<Schema.Literals<readonly ["git", "jj", "unknown"]>>;
 }>;
 export type VcsInitInput = typeof VcsInitInput.Type;
@@ -168,6 +172,9 @@ export declare const VcsStatusLocalResult: Schema.Struct<{
             readonly insertions: Schema.Int;
             readonly deletions: Schema.Int;
         }>>;
+        readonly filesOmitted: Schema.optional<Schema.Boolean>;
+        readonly fileCount: Schema.optional<Schema.Int>;
+        readonly filesDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly insertions: Schema.Int;
         readonly deletions: Schema.Int;
     }>;
@@ -193,6 +200,7 @@ export declare const VcsStatusRemoteResult: Schema.Struct<{
         readonly isDraft: Schema.optional<Schema.Boolean>;
         readonly updatedAt: Schema.optional<Schema.NullOr<Schema.String>>;
     }>>;
+    refsRevision: Schema.optional<Schema.Int>;
 }>;
 export type VcsStatusRemoteResult = typeof VcsStatusRemoteResult.Type;
 export declare const VcsStatusResult: Schema.Struct<{
@@ -210,6 +218,7 @@ export declare const VcsStatusResult: Schema.Struct<{
         readonly isDraft: Schema.optional<Schema.Boolean>;
         readonly updatedAt: Schema.optional<Schema.NullOr<Schema.String>>;
     }>>;
+    readonly refsRevision: Schema.optional<Schema.Int>;
     readonly isRepo: Schema.Boolean;
     readonly sourceControlProvider: Schema.optional<Schema.Struct<{
         readonly kind: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SourceControlProviderKind">;
@@ -227,6 +236,9 @@ export declare const VcsStatusResult: Schema.Struct<{
             readonly insertions: Schema.Int;
             readonly deletions: Schema.Int;
         }>>;
+        readonly filesOmitted: Schema.optional<Schema.Boolean>;
+        readonly fileCount: Schema.optional<Schema.Int>;
+        readonly filesDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly insertions: Schema.Int;
         readonly deletions: Schema.Int;
     }>;
@@ -237,6 +249,103 @@ export declare const VcsStatusResult: Schema.Struct<{
     }>>;
 }>;
 export type VcsStatusResult = typeof VcsStatusResult.Type;
+export declare const VcsRefreshStatusResult: Schema.Struct<{
+    readonly refsDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly hasUpstream: Schema.Boolean;
+    readonly aheadCount: Schema.Int;
+    readonly behindCount: Schema.Int;
+    readonly aheadOfDefaultCount: Schema.optional<Schema.Int>;
+    readonly pr: Schema.NullOr<Schema.Struct<{
+        readonly number: Schema.Int;
+        readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly url: Schema.String;
+        readonly baseRef: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly headRef: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly state: Schema.Literals<readonly ["open", "closed", "merged"]>;
+        readonly isDraft: Schema.optional<Schema.Boolean>;
+        readonly updatedAt: Schema.optional<Schema.NullOr<Schema.String>>;
+    }>>;
+    readonly refsRevision: Schema.optional<Schema.Int>;
+    readonly isRepo: Schema.Boolean;
+    readonly sourceControlProvider: Schema.optional<Schema.Struct<{
+        readonly kind: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SourceControlProviderKind">;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly baseUrl: Schema.String;
+    }>>;
+    readonly hasPrimaryRemote: Schema.Boolean;
+    readonly isDefaultRef: Schema.Boolean;
+    readonly refName: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly hasWorkingTreeChanges: Schema.Boolean;
+    readonly workingTree: Schema.Struct<{
+        readonly rootPath: Schema.optional<Schema.String>;
+        readonly files: Schema.$Array<Schema.Struct<{
+            readonly path: Schema.String;
+            readonly insertions: Schema.Int;
+            readonly deletions: Schema.Int;
+        }>>;
+        readonly filesOmitted: Schema.optional<Schema.Boolean>;
+        readonly fileCount: Schema.optional<Schema.Int>;
+        readonly filesDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly insertions: Schema.Int;
+        readonly deletions: Schema.Int;
+    }>;
+    readonly branchChanges: Schema.optional<Schema.Struct<{
+        readonly baseRef: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly insertions: Schema.Int;
+        readonly deletions: Schema.Int;
+    }>>;
+}>;
+export type VcsRefreshStatusResult = typeof VcsRefreshStatusResult.Type;
+export declare const VcsRefreshStatusResponse: Schema.Union<readonly [Schema.Struct<{
+    readonly refsDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly hasUpstream: Schema.Boolean;
+    readonly aheadCount: Schema.Int;
+    readonly behindCount: Schema.Int;
+    readonly aheadOfDefaultCount: Schema.optional<Schema.Int>;
+    readonly pr: Schema.NullOr<Schema.Struct<{
+        readonly number: Schema.Int;
+        readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly url: Schema.String;
+        readonly baseRef: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly headRef: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly state: Schema.Literals<readonly ["open", "closed", "merged"]>;
+        readonly isDraft: Schema.optional<Schema.Boolean>;
+        readonly updatedAt: Schema.optional<Schema.NullOr<Schema.String>>;
+    }>>;
+    readonly refsRevision: Schema.optional<Schema.Int>;
+    readonly isRepo: Schema.Boolean;
+    readonly sourceControlProvider: Schema.optional<Schema.Struct<{
+        readonly kind: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SourceControlProviderKind">;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly baseUrl: Schema.String;
+    }>>;
+    readonly hasPrimaryRemote: Schema.Boolean;
+    readonly isDefaultRef: Schema.Boolean;
+    readonly refName: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly hasWorkingTreeChanges: Schema.Boolean;
+    readonly workingTree: Schema.Struct<{
+        readonly rootPath: Schema.optional<Schema.String>;
+        readonly files: Schema.$Array<Schema.Struct<{
+            readonly path: Schema.String;
+            readonly insertions: Schema.Int;
+            readonly deletions: Schema.Int;
+        }>>;
+        readonly filesOmitted: Schema.optional<Schema.Boolean>;
+        readonly fileCount: Schema.optional<Schema.Int>;
+        readonly filesDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly insertions: Schema.Int;
+        readonly deletions: Schema.Int;
+    }>;
+    readonly branchChanges: Schema.optional<Schema.Struct<{
+        readonly baseRef: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly insertions: Schema.Int;
+        readonly deletions: Schema.Int;
+    }>>;
+}>, Schema.Struct<{
+    readonly omitted: Schema.Literal<true>;
+    readonly refsDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>]>;
+export type VcsRefreshStatusResponse = typeof VcsRefreshStatusResponse.Type;
 export declare const VcsStatusStreamEvent: Schema.Union<readonly [Schema.TaggedStruct<"snapshot", {
     readonly local: Schema.Struct<{
         isRepo: Schema.Boolean;
@@ -256,6 +365,9 @@ export declare const VcsStatusStreamEvent: Schema.Union<readonly [Schema.TaggedS
                 readonly insertions: Schema.Int;
                 readonly deletions: Schema.Int;
             }>>;
+            readonly filesOmitted: Schema.optional<Schema.Boolean>;
+            readonly fileCount: Schema.optional<Schema.Int>;
+            readonly filesDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly insertions: Schema.Int;
             readonly deletions: Schema.Int;
         }>;
@@ -280,6 +392,7 @@ export declare const VcsStatusStreamEvent: Schema.Union<readonly [Schema.TaggedS
             readonly isDraft: Schema.optional<Schema.Boolean>;
             readonly updatedAt: Schema.optional<Schema.NullOr<Schema.String>>;
         }>>;
+        refsRevision: Schema.optional<Schema.Int>;
     }>>;
 }>, Schema.TaggedStruct<"localUpdated", {
     readonly local: Schema.Struct<{
@@ -300,6 +413,9 @@ export declare const VcsStatusStreamEvent: Schema.Union<readonly [Schema.TaggedS
                 readonly insertions: Schema.Int;
                 readonly deletions: Schema.Int;
             }>>;
+            readonly filesOmitted: Schema.optional<Schema.Boolean>;
+            readonly fileCount: Schema.optional<Schema.Int>;
+            readonly filesDigest: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly insertions: Schema.Int;
             readonly deletions: Schema.Int;
         }>;
@@ -325,6 +441,7 @@ export declare const VcsStatusStreamEvent: Schema.Union<readonly [Schema.TaggedS
             readonly isDraft: Schema.optional<Schema.Boolean>;
             readonly updatedAt: Schema.optional<Schema.NullOr<Schema.String>>;
         }>>;
+        refsRevision: Schema.optional<Schema.Int>;
     }>>;
 }>]>;
 export type VcsStatusStreamEvent = typeof VcsStatusStreamEvent.Type;
@@ -337,7 +454,7 @@ export declare const VcsListRefsResult: Schema.Struct<{
         readonly upstreamRef: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly current: Schema.Boolean;
         readonly isDefault: Schema.Boolean;
-        readonly worktreePath: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly worktreePath: Schema.NullOr<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
     }>>;
     readonly isRepo: Schema.Boolean;
     readonly hasPrimaryRemote: Schema.Boolean;
@@ -347,7 +464,7 @@ export declare const VcsListRefsResult: Schema.Struct<{
 export type VcsListRefsResult = typeof VcsListRefsResult.Type;
 export declare const VcsCreateWorktreeResult: Schema.Struct<{
     readonly worktree: Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         readonly refName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>;
 }>;
@@ -373,7 +490,7 @@ export declare const GitPreparePullRequestThreadResult: Schema.Struct<{
         readonly state: Schema.Literals<readonly ["open", "closed", "merged"]>;
     }>;
     readonly branch: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly worktreePath: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly worktreePath: Schema.NullOr<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
     /** False when local commits or edits prevented a reused worktree from reaching the PR head. */
     readonly isOnPullRequestHead: Schema.withDecodingDefaultKey<Schema.Boolean, never>;
 }>;
@@ -443,7 +560,7 @@ declare const GitCommandError_base: Schema.Class<GitCommandError, Schema.TaggedS
     readonly stdoutLength: Schema.optional<Schema.Number>;
     readonly stderrLength: Schema.optional<Schema.Number>;
     readonly outputLength: Schema.optional<Schema.Number>;
-    readonly reason: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["authentication_failed", "branch_already_exists", "branch_checked_out_in_worktree", "config_locked", "host_key_unverified", "not_a_repository", "path_already_exists", "push_rejected_by_remote", "push_rejected_non_fast_forward", "ref_name_conflict", "ref_not_found", "remote_unreachable", "tag_would_be_clobbered"]>>, Schema.Unknown, never, never>>;
+    readonly reason: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["authentication_failed", "branch_already_exists", "branch_checked_out_in_worktree", "config_locked", "host_key_unverified", "not_a_repository", "path_already_exists", "push_rejected_by_remote", "push_rejected_non_fast_forward", "ref_name_conflict", "ref_not_found", "remote_unreachable", "tag_would_be_clobbered"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
     readonly detail: Schema.String;
     readonly cause: Schema.optional<Schema.Defect>;
 }>, import("effect/Cause").YieldableError>;
@@ -468,7 +585,7 @@ export declare class GitManagerError extends GitManagerError_base {
     get message(): string;
 }
 declare const GitPullRequestMaterializationError_base: Schema.Class<GitPullRequestMaterializationError, Schema.TaggedStruct<"GitPullRequestMaterializationError", {
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly pullRequestNumber: Schema.Int;
     readonly headRepository: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly headBranch: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -484,20 +601,20 @@ export declare const GitActionProgressEvent: Schema.Union<readonly [Schema.Struc
     readonly kind: Schema.Literal<"action_started">;
     readonly phases: Schema.$Array<Schema.Literals<readonly ["branch", "commit", "push", "pr"]>>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"phase_started">;
     readonly phase: Schema.Literals<readonly ["branch", "commit", "push", "pr"]>;
     readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"hook_started">;
     readonly hookName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"hook_output">;
@@ -505,7 +622,7 @@ export declare const GitActionProgressEvent: Schema.Union<readonly [Schema.Struc
     readonly stream: Schema.Literals<readonly ["stdout", "stderr"]>;
     readonly text: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"hook_finished">;
@@ -513,7 +630,7 @@ export declare const GitActionProgressEvent: Schema.Union<readonly [Schema.Struc
     readonly exitCode: Schema.NullOr<Schema.Int>;
     readonly durationMs: Schema.NullOr<Schema.Int>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"action_finished">;
@@ -561,14 +678,15 @@ export declare const GitActionProgressEvent: Schema.Union<readonly [Schema.Struc
         }>;
     }>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"action_failed">;
     readonly phase: Schema.NullOr<Schema.Literals<readonly ["branch", "commit", "push", "pr"]>>;
     readonly message: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly createdBranch: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly actionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cwd: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly action: Schema.Literals<readonly ["commit", "push", "create_pr", "commit_push", "commit_push_pr"]>;
 }>]>;
 export type GitActionProgressEvent = typeof GitActionProgressEvent.Type;

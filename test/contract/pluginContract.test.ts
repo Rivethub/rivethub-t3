@@ -11,6 +11,8 @@ import * as Stream from "effect/Stream";
 import * as React from "react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+// @ts-expect-error The build scripts are untyped JavaScript.
+import { rivethubWebOptions } from "../../scripts/rivethub-web.mjs";
 import { RH_RPC_METHODS } from "../../src/core/rpc/contract.ts";
 import { parseRhRpcError } from "../../src/core/rpc/errors.ts";
 import type { PluginCommandAccess, PluginInvocationContext } from "@t3tools/plugin-sdk/server";
@@ -72,6 +74,7 @@ function expectedAccess(method: string): PluginCommandAccess {
     method.startsWith("upkeep.") ||
     method.startsWith("share.") ||
     method.startsWith("t3.") ||
+    method.startsWith("rh.") ||
     method === "memory.reviewResolve" ||
     method === "memory.tagsMutate"
   ) {
@@ -461,6 +464,7 @@ async function bundleEntry(entryRelative: string): Promise<Record<string, unknow
   const outfile = path.join(BUNDLE_DIR, `${path.basename(entryRelative, path.extname(entryRelative))}-${randomBytes(4).toString("hex")}.js`);
   const pending = new Map<string, { spec: string; importer: string }>();
   let stubSeq = 0;
+  const web: { readonly plugins: Esbuild.Plugin[] } = entryRelative === WEB_ENTRY ? rivethubWebOptions : { plugins: [] };
 
   await Esbuild.build({
     absWorkingDir: REPO_ROOT,
@@ -473,8 +477,10 @@ async function bundleEntry(entryRelative: string): Promise<Record<string, unknow
     jsx: "automatic",
     legalComments: "none",
     logLevel: "silent",
+    ...web,
     external: ["react", "react/jsx-runtime", "react/jsx-dev-runtime", "effect", "effect/*"],
     plugins: [
+      ...web.plugins,
       {
         name: "stub-t3-sdk",
         setup(build) {
@@ -767,7 +773,7 @@ describe("web plugin contract", () => {
     expect(css).not.toMatch(/createPortal|react-dom/);
 
     const portal = /\bcreatePortal\b|from\s+["']react-dom(?:\/[^"']*)?["']|ReactDOM\b/;
-    for (const dir of ["src/adapters/t3", "src/core/ui"]) {
+    for (const dir of ["src", "vendor/rivethub-app"]) {
       expect(await sourceTreeContains(path.join(REPO_ROOT, dir), portal), dir).toBeNull();
     }
   });

@@ -9,6 +9,12 @@ import * as HttpServerResponse from "effect/http/HttpServerResponse";
  */
 export declare const IssueTrackerKind: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
 export type IssueTrackerKind = typeof IssueTrackerKind.Type;
+/**
+ * One saved account of a standalone tracker. A tracker's first account has none: it predates
+ * accounts, and keeps its credential and bindings unchanged.
+ */
+export declare const IssueTrackerAccountId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">;
+export type IssueTrackerAccountId = typeof IssueTrackerAccountId.Type;
 export declare const IssueActor: Schema.Struct<{
     readonly isBot: Schema.optional<Schema.Boolean>;
     readonly login: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -75,6 +81,16 @@ export declare const IssueScopeRef: Schema.Struct<{
     readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>;
 export type IssueScopeRef = typeof IssueScopeRef.Type;
+export declare const ISSUE_CANDIDATES_QUERY_MAX_LENGTH = 320;
+export declare const IssueCandidatesInput: Schema.Struct<{
+    /** A name or email to search people for, where the candidates offer `assigneeSearch`. */
+    readonly query: Schema.optional<Schema.String>;
+    readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+    readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+    readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type IssueCandidatesInput = typeof IssueCandidatesInput.Type;
 /** One row of a listing. Carries everything a list needs and nothing a detail needs. */
 export declare const IssueSummary: Schema.Struct<{
     readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
@@ -172,8 +188,13 @@ export declare const IssueComment: Schema.Struct<{
         readonly actors: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly viewerHasReacted: Schema.Boolean;
     }>>>;
+    /** Hidden from the customer: a Jira Service Management internal note. */
+    readonly internal: Schema.optional<Schema.Boolean>;
 }>;
 export type IssueComment = typeof IssueComment.Type;
+/** Who a new comment is for where the issue has a customer: agents only, or the customer too. */
+export declare const IssueCommentAudience: Schema.Literals<readonly ["internal", "public"]>;
+export type IssueCommentAudience = typeof IssueCommentAudience.Type;
 /**
  * Something that happened to an issue that nobody wrote words for: it was closed, labelled,
  * assigned, renamed. Kinds are the common vocabulary; a tracker drops what it cannot map rather
@@ -181,6 +202,13 @@ export type IssueComment = typeof IssueComment.Type;
  */
 export declare const IssueEventKind: Schema.Literals<readonly ["closed", "reopened", "labeled", "unlabeled", "assigned", "unassigned", "renamed", "referenced", "state-changed"]>;
 export type IssueEventKind = typeof IssueEventKind.Type;
+export declare const IssueEventReference: Schema.Struct<{
+    readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly number: Schema.Int;
+    readonly kind: Schema.Literals<readonly ["issue", "pull-request"]>;
+    readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type IssueEventReference = typeof IssueEventReference.Type;
 export declare const IssueEvent: Schema.Struct<{
     readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly kind: Schema.Literals<readonly ["closed", "reopened", "labeled", "unlabeled", "assigned", "unassigned", "renamed", "referenced", "state-changed"]>;
@@ -193,6 +221,13 @@ export declare const IssueEvent: Schema.Struct<{
     readonly createdAt: Schema.String;
     /** What the event was about, where it has a subject: a label name, a login, a new title. */
     readonly detail: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    /** The issue or change request a `referenced` event came from, so a surface can open it. */
+    readonly reference: Schema.optional<Schema.Struct<{
+        readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly number: Schema.Int;
+        readonly kind: Schema.Literals<readonly ["issue", "pull-request"]>;
+        readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>;
 }>;
 export type IssueEvent = typeof IssueEvent.Type;
 /** A change request the tracker says closes or mentions this issue. */
@@ -228,6 +263,8 @@ export declare const IssueCapabilities: Schema.Struct<{
     readonly events: Schema.Boolean;
     /** The tracker narrows a listing by free text itself. */
     readonly search: Schema.Boolean;
+    /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
+    readonly internalComments: Schema.optional<Schema.Boolean>;
 }>;
 export type IssueCapabilities = typeof IssueCapabilities.Type;
 /**
@@ -265,6 +302,8 @@ export declare const IssueDetail: Schema.Struct<{
         readonly events: Schema.Boolean;
         /** The tracker narrows a listing by free text itself. */
         readonly search: Schema.Boolean;
+        /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
+        readonly internalComments: Schema.optional<Schema.Boolean>;
     }>;
     readonly viewerPermissions: Schema.Struct<{
         readonly setState: Schema.Boolean;
@@ -310,9 +349,15 @@ export declare const IssueDetail: Schema.Struct<{
             readonly actors: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly viewerHasReacted: Schema.Boolean;
         }>>>;
+        /** Hidden from the customer: a Jira Service Management internal note. */
+        readonly internal: Schema.optional<Schema.Boolean>;
     }>>;
+    /** A new comment here is an internal note unless its audience is public. */
+    readonly commentAudiences: Schema.optional<Schema.Boolean>;
     /** Where older comments carry on; null once the conversation is whole. */
     readonly commentsCursor: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    /** The issue was read but its comments were not, so `comments` is not the conversation. */
+    readonly commentsUnavailable: Schema.optionalKey<Schema.Boolean>;
     readonly events: Schema.$Array<Schema.Struct<{
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly kind: Schema.Literals<readonly ["closed", "reopened", "labeled", "unlabeled", "assigned", "unassigned", "renamed", "referenced", "state-changed"]>;
@@ -325,6 +370,13 @@ export declare const IssueDetail: Schema.Struct<{
         readonly createdAt: Schema.String;
         /** What the event was about, where it has a subject: a label name, a login, a new title. */
         readonly detail: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        /** The issue or change request a `referenced` event came from, so a surface can open it. */
+        readonly reference: Schema.optional<Schema.Struct<{
+            readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly number: Schema.Int;
+            readonly kind: Schema.Literals<readonly ["issue", "pull-request"]>;
+            readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>;
     }>>;
     readonly linkedPullRequests: Schema.$Array<Schema.Struct<{
         readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -373,6 +425,16 @@ export declare const IssueDetail: Schema.Struct<{
     readonly commentCount: Schema.Int;
 }>;
 export type IssueDetail = typeof IssueDetail.Type;
+export declare const IssueDetailInput: Schema.Struct<{
+    /** An explicit refresh reads the tracker instead of a recently shared read. */
+    readonly refresh: Schema.optional<Schema.Boolean>;
+    readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+    readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+    readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type IssueDetailInput = typeof IssueDetailInput.Type;
 /** Older comments, one page past a cursor the detail or a previous page handed over. */
 export declare const IssueCommentsPageInput: Schema.Struct<{
     readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -402,6 +464,8 @@ export declare const IssueCommentsPage: Schema.Struct<{
             readonly actors: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly viewerHasReacted: Schema.Boolean;
         }>>>;
+        /** Hidden from the customer: a Jira Service Management internal note. */
+        readonly internal: Schema.optional<Schema.Boolean>;
     }>>;
     readonly nextCursor: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
@@ -456,6 +520,8 @@ export declare const IssueTrackerSummary: Schema.Struct<{
         readonly events: Schema.Boolean;
         /** The tracker narrows a listing by free text itself. */
         readonly search: Schema.Boolean;
+        /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
+        readonly internalComments: Schema.optional<Schema.Boolean>;
     }>>;
     /** False when the tracker's tool or credentials are missing, with `detail` saying which. */
     readonly configured: Schema.Boolean;
@@ -492,12 +558,14 @@ export declare const IssueListResult: Schema.Struct<{
             readonly events: Schema.Boolean;
             /** The tracker narrows a listing by free text itself. */
             readonly search: Schema.Boolean;
+            /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
+            readonly internalComments: Schema.optional<Schema.Boolean>;
         }>>;
         /** False when the tracker's tool or credentials are missing, with `detail` saying which. */
         readonly configured: Schema.Boolean;
         readonly detail: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>>;
-    /** By update, newest first, across every scope this answer covers. */
+    /** Newest first by the requested `sort` (`updated` when absent), across every scope this answer covers. */
     readonly entries: Schema.$Array<Schema.Struct<{
         readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
         readonly projectTitle: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -576,6 +644,8 @@ export declare const IssueCreateResult: Schema.Struct<{
 export type IssueCreateResult = typeof IssueCreateResult.Type;
 export declare const IssueCommentInput: Schema.Struct<{
     readonly body: Schema.String;
+    /** Internal unless public where the detail has `commentAudiences`; internal is refused elsewhere. */
+    readonly audience: Schema.optional<Schema.Literals<readonly ["internal", "public"]>>;
     readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
     readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
     readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -697,6 +767,8 @@ export declare const IssueCandidates: Schema.Struct<{
         readonly name: Schema.NullOr<Schema.String>;
         readonly avatarUrl: Schema.NullOr<Schema.String>;
     }>>;
+    /** `assignees` is incomplete, and the tracker searches the rest by `IssueCandidatesInput.query`. */
+    readonly assigneeSearch: Schema.optional<Schema.Boolean>;
     /** The tracker has more than were read, so somebody missing is not necessarily ineligible. */
     readonly truncated: Schema.Boolean;
 }>;
@@ -788,6 +860,15 @@ export declare const StandaloneIssueTrackerDescriptor: Schema.Struct<{
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         /** Where to mint one, or null when the tracker has no stable page for it. */
         readonly helpUrl: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        /**
+         * What the tracker must be told beside the secret, in the order a form asks: a Jira site, the
+         * account's email. None of it is secret. Absent for a tracker its key alone identifies.
+         */
+        readonly fields: Schema.optional<Schema.$Array<Schema.Struct<{
+            readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly placeholder: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        }>>>;
     }>;
 }>;
 export type StandaloneIssueTrackerDescriptor = typeof StandaloneIssueTrackerDescriptor.Type;
@@ -798,6 +879,8 @@ export declare const MAX_ISSUE_TRACKER_ADDITIONAL_SCOPES = 250;
  */
 export declare const IssueTrackerProjectBinding: Schema.Struct<{
     readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+    /** The account the scope is read with; absent for the tracker's first account. */
+    readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
     readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly additionalScopes: Schema.optionalKey<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
 }>;
@@ -814,6 +897,8 @@ export type IssueTrackerScope = typeof IssueTrackerScope.Type;
  * stored and still works, and the scopes it can reach. `scopes` is empty until connected.
  */
 export declare const IssueTrackerConnection: Schema.Struct<{
+    /** Which of the tracker's accounts this is; absent for its first. */
+    readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
     /** A credential is stored. It may still be rejected, which `account` being null reports. */
     readonly connected: Schema.Boolean;
     /** Who the credential signs in as, or null when there is none or it was refused. */
@@ -826,6 +911,8 @@ export declare const IssueTrackerConnection: Schema.Struct<{
         readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>>;
+    /** What was saved for each of `credential.fields`, so a form can show and resend it. */
+    readonly fields: Schema.optional<Schema.$Record<Schema.String, Schema.String>>;
     readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
     readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     /** Where the tracker is served from; what `IssueRef.host` carries for its issues. */
@@ -837,11 +924,23 @@ export declare const IssueTrackerConnection: Schema.Struct<{
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         /** Where to mint one, or null when the tracker has no stable page for it. */
         readonly helpUrl: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        /**
+         * What the tracker must be told beside the secret, in the order a form asks: a Jira site, the
+         * account's email. None of it is secret. Absent for a tracker its key alone identifies.
+         */
+        readonly fields: Schema.optional<Schema.$Array<Schema.Struct<{
+            readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly placeholder: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        }>>>;
     }>;
 }>;
 export type IssueTrackerConnection = typeof IssueTrackerConnection.Type;
 export declare const IssueTrackerConnectionList: Schema.Struct<{
+    /** Each standalone tracker's first account. */
     readonly trackers: Schema.$Array<Schema.Struct<{
+        /** Which of the tracker's accounts this is; absent for its first. */
+        readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
         /** A credential is stored. It may still be rejected, which `account` being null reports. */
         readonly connected: Schema.Boolean;
         /** Who the credential signs in as, or null when there is none or it was refused. */
@@ -854,6 +953,8 @@ export declare const IssueTrackerConnectionList: Schema.Struct<{
             readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>;
+        /** What was saved for each of `credential.fields`, so a form can show and resend it. */
+        readonly fields: Schema.optional<Schema.$Record<Schema.String, Schema.String>>;
         readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
         readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         /** Where the tracker is served from; what `IssueRef.host` carries for its issues. */
@@ -865,20 +966,90 @@ export declare const IssueTrackerConnectionList: Schema.Struct<{
             readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             /** Where to mint one, or null when the tracker has no stable page for it. */
             readonly helpUrl: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            /**
+             * What the tracker must be told beside the secret, in the order a form asks: a Jira site, the
+             * account's email. None of it is secret. Absent for a tracker its key alone identifies.
+             */
+            readonly fields: Schema.optional<Schema.$Array<Schema.Struct<{
+                readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly placeholder: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            }>>>;
         }>;
     }>>;
-    /** Which standalone tracker scopes each bound project reads; a project absent here reads none. */
+    /** The accounts added beside a tracker's first, oldest first. Absent from older servers. */
+    readonly accounts: Schema.optional<Schema.$Array<Schema.Struct<{
+        /** Which of the tracker's accounts this is; absent for its first. */
+        readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
+        /** A credential is stored. It may still be rejected, which `account` being null reports. */
+        readonly connected: Schema.Boolean;
+        /** Who the credential signs in as, or null when there is none or it was refused. */
+        readonly account: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        /** Why a stored credential did not work, when it did not. */
+        readonly detail: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        /** The workspace the credential reaches, as its issue URLs name it; links elsewhere are foreign. */
+        readonly workspace: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly scopes: Schema.$Array<Schema.Struct<{
+            readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>;
+        /** What was saved for each of `credential.fields`, so a form can show and resend it. */
+        readonly fields: Schema.optional<Schema.$Record<Schema.String, Schema.String>>;
+        readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+        readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        /** Where the tracker is served from; what `IssueRef.host` carries for its issues. */
+        readonly host: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        /** What the tracker calls its container, in the singular: "team" on Linear, "project" on Jira. */
+        readonly scopeNoun: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly credential: Schema.Struct<{
+            /** What the tracker calls the credential: "Personal API key", "API token". */
+            readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            /** Where to mint one, or null when the tracker has no stable page for it. */
+            readonly helpUrl: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            /**
+             * What the tracker must be told beside the secret, in the order a form asks: a Jira site, the
+             * account's email. None of it is secret. Absent for a tracker its key alone identifies.
+             */
+            readonly fields: Schema.optional<Schema.$Array<Schema.Struct<{
+                readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly placeholder: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            }>>>;
+        }>;
+    }>>>;
+    /**
+     * Which standalone tracker scopes each project bound with a tracker's first account reads. A
+     * project bound with an added account is in `accountBindings` instead, so older clients never
+     * read another account's team as the first account's.
+     */
     readonly bindings: Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Struct<{
         readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+        /** The account the scope is read with; absent for the tracker's first account. */
+        readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
         readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly additionalScopes: Schema.optionalKey<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
     }>>;
+    /** Projects bound with an added account. Absent from older servers. */
+    readonly accountBindings: Schema.optional<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Struct<{
+        readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+        /** The account the scope is read with; absent for the tracker's first account. */
+        readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
+        readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly additionalScopes: Schema.optionalKey<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
+    }>>>;
 }>;
 export type IssueTrackerConnectionList = typeof IssueTrackerConnectionList.Type;
-/** A credential for one standalone tracker; `null` disconnects it and unbinds its projects. */
+/**
+ * A credential for one standalone tracker account; `null` disconnects it and unbinds its
+ * projects. `addAccount` saves the credential as a new account beside the existing ones.
+ */
 export declare const IssueTrackerConnectInput: Schema.Struct<{
     readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+    readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
+    readonly addAccount: Schema.optional<Schema.Boolean>;
     readonly token: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    /** A value for each of the tracker's `credential.fields`; ignored when disconnecting. */
+    readonly fields: Schema.optional<Schema.$Record<Schema.String, Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
 }>;
 export type IssueTrackerConnectInput = typeof IssueTrackerConnectInput.Type;
 export declare const IssueTrackerBindProjectInput: Schema.Struct<{
@@ -886,9 +1057,13 @@ export declare const IssueTrackerBindProjectInput: Schema.Struct<{
     /** Null unbinds. */
     readonly binding: Schema.NullOr<Schema.Struct<{
         readonly tracker: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerKind">;
+        /** The account the scope is read with; absent for the tracker's first account. */
+        readonly accountId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
         readonly scope: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly additionalScopes: Schema.optionalKey<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
     }>>;
+    /** On an unbind, the account the binding was made with; absent for a tracker's first. */
+    readonly accountId: Schema.optionalKey<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "IssueTrackerAccountId">>;
 }>;
 export type IssueTrackerBindProjectInput = typeof IssueTrackerBindProjectInput.Type;
 declare const IssueTrackerConnectionError_base: Schema.Class<IssueTrackerConnectionError, Schema.TaggedStruct<"IssueTrackerConnectionError", {

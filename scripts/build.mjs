@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import * as Esbuild from "esbuild";
 
 import { collectPluginTree } from "./fingerprint.mjs";
+import { findForbiddenWebCode, rivethubWebOptions } from "./rivethub-web.mjs";
 
 const REPO_ROOT = NodePath.resolve(import.meta.dirname, "..");
 
@@ -43,7 +44,9 @@ export function extractBareImports(sourceText) {
   const specifiers = new Set();
   const importRegex =
     /(?:^|[\s;])(?:import|export)\s+(?:[^"'`]*?\s+from\s+)?(["'])([^"']+)\1|import\s*\(\s*(["'])([^"']+)\3\s*\)|require\s*\(\s*(["'])([^"']+)\5\s*\)/gm;
-  for (const match of sourceText.matchAll(importRegex)) {
+  // Dependencies show example imports in JSDoc blocks.
+  const code = sourceText.replace(/^\s*\*.*$/gm, "");
+  for (const match of code.matchAll(importRegex)) {
     const spec = match[2] ?? match[4] ?? match[6];
     if (spec && !spec.startsWith("./") && !spec.startsWith("../") && !spec.startsWith("t3:")) {
       specifiers.add(spec);
@@ -82,10 +85,10 @@ export async function buildPlugin({ outDir = NodePath.join(REPO_ROOT, "dist", "p
       jsx: "automatic",
       legalComments: "none",
       external: [...ALLOWED_WEB_EXTERNALS],
-      define: {
-        "process.env.NODE_ENV": '"production"',
-      },
+      ...rivethubWebOptions,
     });
+    const forbidden = findForbiddenWebCode(await NodeFSP.readFile(NodePath.join(stageDir, "web.js"), "utf8"));
+    if (forbidden.length > 0) throw new Error(`web.js must not contain ${forbidden.join(", ")}.`);
 
     const serverBuild = await Esbuild.build({
       absWorkingDir: REPO_ROOT,

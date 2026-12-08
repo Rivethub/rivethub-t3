@@ -5,9 +5,16 @@ export declare const COMPOSER_CONTEXT_KINDS: readonly ["image", "file", "termina
 export type KnownComposerContextKind = (typeof COMPOSER_CONTEXT_KINDS)[number];
 export declare const COMPOSER_CONTEXT_LABEL_MAX_CHARS = 200;
 export declare const COMPOSER_CONTEXT_TERMINAL_TEXT_MAX_CHARS = 64000;
+export declare const COMPOSER_CONTEXT_ELEMENT_STYLES_MAX_CHARS = 8000;
 export declare const COMPOSER_CONTEXT_REVIEW_TEXT_MAX_CHARS = 16000;
 export declare const COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS = 32000;
 export declare const COMPOSER_CONTEXT_PREVIEW_COMMENT_MAX_CHARS = 8000;
+export declare const COMPOSER_CONTEXT_PAGE_URL_MAX_CHARS = 2048;
+export declare const COMPOSER_CONTEXT_PAGE_TITLE_MAX_CHARS = 2048;
+export declare const COMPOSER_CONTEXT_SHORT_STRING_MAX_CHARS = 2048;
+export declare const COMPOSER_CONTEXT_TAG_NAME_MAX_CHARS = 255;
+export declare const COMPOSER_CONTEXT_PREVIEW_ELEMENTS_MAX = 50;
+export declare const COMPOSER_CONTEXT_PREVIEW_STYLE_CHANGES_MAX = 200;
 export declare const ComposerContextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
 export type ComposerContextId = typeof ComposerContextId.Type;
 export declare const ComposerContextReferenceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextReferenceId">;
@@ -165,9 +172,9 @@ export declare const PreviewAnnotationContextRecord: Schema.Struct<{
 export type PreviewAnnotationContextRecord = typeof PreviewAnnotationContextRecord.Type;
 export declare const ReviewCommentContextRecord: Schema.Struct<{
     readonly kind: Schema.Literal<"review-comment">;
-    readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly sectionId: Schema.NonEmptyString;
     readonly sectionTitle: Schema.String;
-    readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly filePath: Schema.NonEmptyString;
     readonly startIndex: Schema.Int;
     readonly endIndex: Schema.Int;
     readonly rangeLabel: Schema.String;
@@ -190,7 +197,7 @@ export declare const ReviewCommentContextRecord: Schema.Struct<{
 export type ReviewCommentContextRecord = typeof ReviewCommentContextRecord.Type;
 export declare const MentionContextRecord: Schema.Struct<{
     readonly kind: Schema.Literal<"mention">;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly version: Schema.Literal<1>;
     readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
     readonly label: Schema.String;
@@ -376,9 +383,9 @@ export declare const KnownComposerContextRecord: Schema.Union<readonly [Schema.S
     readonly label: Schema.String;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"review-comment">;
-    readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly sectionId: Schema.NonEmptyString;
     readonly sectionTitle: Schema.String;
-    readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly filePath: Schema.NonEmptyString;
     readonly startIndex: Schema.Int;
     readonly endIndex: Schema.Int;
     readonly rangeLabel: Schema.String;
@@ -399,7 +406,7 @@ export declare const KnownComposerContextRecord: Schema.Union<readonly [Schema.S
     readonly label: Schema.String;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"mention">;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly version: Schema.Literal<1>;
     readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
     readonly label: Schema.String;
@@ -559,9 +566,9 @@ export declare const ComposerContextRecord: Schema.Union<readonly [Schema.Struct
     readonly label: Schema.String;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"review-comment">;
-    readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly sectionId: Schema.NonEmptyString;
     readonly sectionTitle: Schema.String;
-    readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly filePath: Schema.NonEmptyString;
     readonly startIndex: Schema.Int;
     readonly endIndex: Schema.Int;
     readonly rangeLabel: Schema.String;
@@ -582,7 +589,7 @@ export declare const ComposerContextRecord: Schema.Union<readonly [Schema.Struct
     readonly label: Schema.String;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"mention">;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly version: Schema.Literal<1>;
     readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
     readonly label: Schema.String;
@@ -771,9 +778,9 @@ export declare const OrchestrationMessageContext: Schema.Struct<{
         readonly label: Schema.String;
     }>, Schema.Struct<{
         readonly kind: Schema.Literal<"review-comment">;
-        readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly sectionId: Schema.NonEmptyString;
         readonly sectionTitle: Schema.String;
-        readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly filePath: Schema.NonEmptyString;
         readonly startIndex: Schema.Int;
         readonly endIndex: Schema.Int;
         readonly rangeLabel: Schema.String;
@@ -794,7 +801,7 @@ export declare const OrchestrationMessageContext: Schema.Struct<{
         readonly label: Schema.String;
     }>, Schema.Struct<{
         readonly kind: Schema.Literal<"mention">;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly version: Schema.Literal<1>;
         readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
         readonly label: Schema.String;

@@ -6,7 +6,7 @@ import { createServer, type Server } from "node:https";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { RhBridge, readOwnerToken } from "../../src/core/rh/bridge";
+import { RhBridge, RhTimeoutError, readOwnerToken } from "../../src/core/rh/bridge";
 import { isImportKey, RhClient, sessionSegment } from "../../src/core/rh/client";
 import { ShareClient } from "../../src/core/rh/shareClient";
 import type { NodeStatus } from "../../src/core/rpc/contract";
@@ -227,6 +227,57 @@ describe("RivetHub HTTPS bridge", () => {
     expect(auth.counts()).toEqual({ mints: 1, exchanges: 1, requests: 2 });
     bridge.dispose();
     await expect(bridge.request("/api/today")).rejects.toMatchObject({ code: "RH_OFFLINE" });
+  });
+});
+
+describe("raw requests for the RivetHub web app", () => {
+  it("keeps status codes and returns no cookie or auth header", async () => {
+    const auth = signInFixture((request, response) => {
+      response.setHeader("set-cookie", "__Host-rh_session=rotated; Secure");
+      response.setHeader("x-rh-csrf", "leak");
+      if (request.url === "/api/me?x=1") json(response, 200, { name: "owner" });
+      else json(response, request.url === "/api/topics/gone" ? 404 : 405, { error: "not found" });
+    });
+    const { bridge, origin } = await fixture(auth.serve);
+    auth.expectHost(new URL(origin).host);
+    await expect(bridge.rawRequest({ method: "GET", path: "/api/me?x=1" })).resolves.toEqual({
+      status: 200, headers: { "content-type": "application/json" }, body: '{"name":"owner"}',
+    });
+    await expect(bridge.rawRequest({ method: "GET", path: "/api/topics/gone" })).resolves.toMatchObject({ status: 404 });
+    await expect(bridge.rawRequest({ method: "PUT", path: "/api/topics", body: "{}" })).resolves.toMatchObject({ status: 405 });
+  });
+
+  it("refuses auth routes without contacting the node", async () => {
+    const auth = signInFixture((_request, response) => json(response, 200, {}));
+    const { bridge } = await fixture(auth.serve);
+    await expect(bridge.rawRequest({ method: "POST", path: "/api/auth/login-codes" })).rejects.toMatchObject({ code: "RH_BAD_REQUEST" });
+    expect(auth.counts()).toEqual({ mints: 0, exchanges: 0, requests: 0 });
+  });
+
+  it("passes reauth_required through until forceRelogin, and renews an expired session by itself", async () => {
+    const auth = signInFixture((request, response, number) => {
+      if (number === 3) json(response, 401, { error: "unauthorized" });
+      else if (request.headers.cookie?.endsWith("cookie_1")) json(response, 401, { error: "reauth_required" });
+      else json(response, 200, { ok: true });
+    });
+    const { bridge, origin } = await fixture(auth.serve);
+    auth.expectHost(new URL(origin).host);
+    const signOut = () => bridge.rawRequest({ method: "POST", path: "/api/account/signout" });
+    await expect(signOut()).resolves.toMatchObject({ status: 401, body: '{"error":"reauth_required"}' });
+    expect(auth.counts().mints).toBe(1);
+    await bridge.forceRelogin();
+    await expect(signOut()).resolves.toMatchObject({ status: 200 });
+    expect(auth.counts().mints).toBe(2);
+    await expect(signOut()).resolves.toMatchObject({ status: 200 });
+    expect(auth.counts().mints).toBe(3);
+  });
+
+  it("reports a slow route as a timeout, not as an offline node", async () => {
+    const auth = signInFixture((request, response) => { if (request.url !== "/api/today") json(response, 200, {}); });
+    const { bridge, origin } = await fixture(auth.serve);
+    auth.expectHost(new URL(origin).host);
+    await bridge.request("/api/me");
+    await expect(bridge.request("/api/today", { timeoutMs: 50 })).rejects.toBeInstanceOf(RhTimeoutError);
   });
 });
 

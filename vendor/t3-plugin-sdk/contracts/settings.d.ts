@@ -148,6 +148,9 @@ export declare const LoadBalancingWeights: Schema.$Record<Schema.decodeTo<Schema
 export declare const DiffColorScheme: Schema.Literals<readonly ["red-green", "blue-orange"]>;
 export declare const ChatWidth: Schema.Literals<readonly ["comfortable", "wide", "full"]>;
 export type ChatWidth = typeof ChatWidth.Type;
+/** How wide inline HTML previews grow: "chat" keeps them in the chat column. */
+export declare const HtmlPreviewWidth: Schema.Literals<readonly ["chat", "wide", "full"]>;
+export type HtmlPreviewWidth = typeof HtmlPreviewWidth.Type;
 /** How the composer shows reasoning effort: the level's name, or rising bars. */
 export declare const EffortDisplay: Schema.Literals<readonly ["label", "bars"]>;
 export type EffortDisplay = typeof EffortDisplay.Type;
@@ -192,7 +195,7 @@ export declare const VoiceTranscriptionDestination: Schema.Union<readonly [Schem
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"cloud">;
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
-    readonly provider: Schema.Literals<readonly ["openai", "xai"]>;
+    readonly provider: Schema.Literals<readonly ["openai", "xai", "elevenlabs"]>;
 }>, Schema.Struct<{
     readonly kind: Schema.Literal<"cloud">;
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
@@ -205,6 +208,7 @@ export declare const ClientSettingsSchema: Schema.Struct<{
     readonly inAppNotificationsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly diffColorScheme: Schema.withDecodingDefault<Schema.Literals<readonly ["red-green", "blue-orange"]>, never>;
     readonly chatWidth: Schema.withDecodingDefault<Schema.Literals<readonly ["comfortable", "wide", "full"]>, never>;
+    readonly htmlPreviewWidth: Schema.withDecodingDefault<Schema.Literals<readonly ["chat", "wide", "full"]>, never>;
     readonly effortDisplay: Schema.withDecodingDefault<Schema.Literals<readonly ["label", "bars"]>, never>;
     readonly loadBalancingEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly loadBalancingWeights: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Int>, never>;
@@ -255,6 +259,7 @@ export declare const ClientSettingsSchema: Schema.Struct<{
     readonly fontFamilyTerminal: Schema.withDecodingDefault<Schema.String, never>;
     readonly fontSmoothing: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly onboardingCompletedAt: Schema.withDecodingDefault<Schema.NullOr<Schema.String>, never>;
+    readonly githubStarPromptDismissed: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly persistComposerContextStrip: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly favorites: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
         readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
@@ -279,6 +284,8 @@ export declare const ClientSettingsSchema: Schema.Struct<{
     readonly screenReaderWindowTitle: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly threadDetailsUsageEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly threadDetailsItems: Schema.withDecodingDefault<Schema.$Record<Schema.String, Schema.Boolean>, never>;
+    readonly threadDetailsOrder: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+    readonly sidebarRowLayout: Schema.withDecodingDefault<Schema.$Record<Schema.String, Schema.$Array<Schema.String>>, never>;
     readonly sidebarWorkingShelfEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly sidebarProjectGroupingMode: Schema.withDecodingDefault<Schema.Literals<readonly ["repository", "repository_path", "separate"]>, never>;
     readonly sidebarProjectGroupingOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Literals<readonly ["repository", "repository_path", "separate"]>>, never>;
@@ -294,6 +301,16 @@ export declare const ClientSettingsSchema: Schema.Struct<{
         readonly label: Schema.String;
     }>]>>, never>;
     readonly voiceShortcutMode: Schema.withDecodingDefault<Schema.Literals<readonly ["auto", "hold", "toggle"]>, never>;
+    readonly readAloud: Schema.withDecodingDefault<Schema.Struct<{
+        readonly provider: Schema.decodeTo<Schema.Literals<readonly ["off", "system", "local", "xai", "openrouter", "elevenlabs"]>, Schema.Literals<readonly ["off", "system", "local", "openai", "chatgpt", "xai", "openrouter", "elevenlabs"]>, never, never>;
+        readonly environmentId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+        readonly model: Schema.String;
+        readonly voice: Schema.String;
+        readonly speed: Schema.Number;
+        readonly language: Schema.String;
+        readonly skipCodeBlocks: Schema.Boolean;
+        readonly backgroundPlayback: Schema.withDecodingDefault<Schema.Boolean, never>;
+    }>, never>;
     readonly speechLanguage: Schema.withDecodingDefault<Schema.String, never>;
     readonly speechTranslateToEnglish: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly speechCustomWords: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
@@ -353,6 +370,11 @@ export interface ProviderSettingsFormAnnotation {
     readonly hidden?: boolean | undefined;
     readonly clearWhenEmpty?: "omit" | "persist" | undefined;
     readonly options?: ReadonlyArray<ProviderSettingsFormOption> | undefined;
+    /** Shows the field only while the named select field holds one of these values. */
+    readonly visibleWhen?: {
+        readonly field: string;
+        readonly values: ReadonlyArray<string>;
+    } | undefined;
 }
 export declare function secretSettingsFields(schema: {
     readonly fields: Readonly<Record<string, Schema.Top>>;
@@ -400,17 +422,19 @@ export declare const CodexSettings: Schema.Struct<{
                 }>>;
                 readonly currentValue: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
                 readonly promptInjectedValues: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
-                readonly role: Schema.optional<Schema.Literal<"reasoning">>;
+                readonly role: Schema.optional<Schema.Literals<readonly ["reasoning", "mode"]>>;
                 readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>, Schema.Struct<{
                 readonly type: Schema.Literal<"boolean">;
                 readonly currentValue: Schema.optional<Schema.Boolean>;
+                readonly role: Schema.optional<Schema.Literal<"mode">>;
                 readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>]>>>;
+            readonly optionProfileId: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         }>>;
     }>]>>, never>;
 }>;
@@ -445,17 +469,19 @@ export declare const ClaudeSettings: Schema.Struct<{
                 }>>;
                 readonly currentValue: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
                 readonly promptInjectedValues: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
-                readonly role: Schema.optional<Schema.Literal<"reasoning">>;
+                readonly role: Schema.optional<Schema.Literals<readonly ["reasoning", "mode"]>>;
                 readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>, Schema.Struct<{
                 readonly type: Schema.Literal<"boolean">;
                 readonly currentValue: Schema.optional<Schema.Boolean>;
+                readonly role: Schema.optional<Schema.Literal<"mode">>;
                 readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>]>>>;
+            readonly optionProfileId: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         }>>;
     }>]>>, never>;
     readonly pluginDirectories: Schema.withDecodingDefault<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
@@ -503,23 +529,25 @@ export declare const AntigravitySettings: Schema.Struct<{
                 }>>;
                 readonly currentValue: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
                 readonly promptInjectedValues: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
-                readonly role: Schema.optional<Schema.Literal<"reasoning">>;
+                readonly role: Schema.optional<Schema.Literals<readonly ["reasoning", "mode"]>>;
                 readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>, Schema.Struct<{
                 readonly type: Schema.Literal<"boolean">;
                 readonly currentValue: Schema.optional<Schema.Boolean>;
+                readonly role: Schema.optional<Schema.Literal<"mode">>;
                 readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>]>>>;
+            readonly optionProfileId: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         }>>;
     }>]>>, never>;
 }>;
 export type AntigravitySettings = typeof AntigravitySettings.Type;
 export declare const UsageLimitSourceConfig: Schema.Struct<{
-    readonly kind: Schema.Literal<"cliproxy">;
+    readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
     readonly label: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly managementKey: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
@@ -656,6 +684,9 @@ export declare const BackgroundActivitySettings: Schema.withDecodingDefault<Sche
 export type BackgroundActivitySettings = typeof BackgroundActivitySettings.Type;
 export declare const ResponseStreamingMode: Schema.Literals<readonly ["turn", "paragraph"]>;
 export type ResponseStreamingMode = typeof ResponseStreamingMode.Type;
+/** `on-request`: agents report only when the user asks. `auto`: they also report on their own. */
+export declare const AgentFeedbackMode: Schema.Literals<readonly ["off", "on-request", "auto"]>;
+export type AgentFeedbackMode = typeof AgentFeedbackMode.Type;
 export declare const WorktreeKeepWhen: Schema.Literals<readonly ["any-local-files", "uncommitted-changes", "tracked-changes"]>;
 export type WorktreeKeepWhen = typeof WorktreeKeepWhen.Type;
 export declare const WorktreeCleanupRules: Schema.Struct<{
@@ -681,7 +712,7 @@ export declare const WorktreeCleanup: Schema.NullOr<Schema.Union<readonly [Schem
     }>;
 }>]>>;
 export type WorktreeCleanup = typeof WorktreeCleanup.Type;
-export declare const PROJECT_SCOPED_SERVER_SETTING_KEYS: readonly ["worktreeCleanup", "defaultModelSelection", "defaultRuntimeMode", "defaultThreadEnvMode", "newWorktreesStartFromOrigin", "worktreeSubmodules", "defaultAutoPull", "defaultProjectScripts", "enableAgentBrowserAccess", "enableAgentDeviceAccess", "textGenerationModelSelection", "threadTitleInstructions", "sourceControlWriterModelSelection", "reviewGuideModelSelection", "reviewGuideInstructions", "sourceControlWritingStyle", "removeAgentCreditsOnMerge", "branchNamingMode", "branchNamePrefix", "branchNameInstructions", "pullRequestMergeMethod", "sidebarAutoSettleOnMerge", "sidebarAutoSettleAfterDays", "sidebarAutoSettleKeepPullRequests", "continueThreadsAfterServerUpdate", "responseStreamingMode", "speechProjectCustomWords"];
+export declare const PROJECT_SCOPED_SERVER_SETTING_KEYS: readonly ["worktreeCleanup", "defaultModelSelection", "defaultRuntimeMode", "defaultThreadEnvMode", "newWorktreesStartFromOrigin", "worktreeSubmodules", "defaultAutoPull", "defaultProjectScripts", "enableAgentBrowserAccess", "enableAgentDeviceAccess", "textGenerationModelSelection", "threadTitleInstructions", "sourceControlWriterModelSelection", "reviewGuideModelSelection", "reviewGuideInstructions", "sourceControlWritingStyle", "removeAgentCreditsOnMerge", "branchNamingMode", "branchNamePrefix", "branchNameInstructions", "pullRequestMergeMethod", "sidebarAutoSettleOnMerge", "sidebarAutoSettleAfterDays", "sidebarAutoSettleKeepPullRequests", "continueThreadsAfterServerUpdate", "responseStreamingMode", "speechProjectCustomWords", "mcpServers", "disabledSkills"];
 export type ProjectScopedServerSettingKey = (typeof PROJECT_SCOPED_SERVER_SETTING_KEYS)[number];
 export declare const ProjectProviderInstanceOverride: Schema.Struct<{
     readonly enabled: Schema.optionalKey<Schema.Boolean>;
@@ -717,12 +748,18 @@ export declare const ProjectSettingsOverrides: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     defaultRuntimeMode: Schema.optionalKey<Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>>;
     defaultThreadEnvMode: Schema.optionalKey<Schema.Literals<readonly ["local", "worktree"]>>;
     newWorktreesStartFromOrigin: Schema.optionalKey<Schema.Boolean>;
-    worktreeSubmodules: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["recursive", "top-level", "none"]>>, Schema.Unknown, never, never>>;
+    worktreeSubmodules: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["recursive", "top-level", "none"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
     defaultAutoPull: Schema.optionalKey<Schema.Boolean>;
     defaultProjectScripts: Schema.optionalKey<Schema.$Array<Schema.Struct<{
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -752,7 +789,13 @@ export declare const ProjectSettingsOverrides: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>;
     threadTitleInstructions: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     sourceControlWriterModelSelection: Schema.optionalKey<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
@@ -769,7 +812,13 @@ export declare const ProjectSettingsOverrides: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     reviewGuideModelSelection: Schema.optionalKey<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
         readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
@@ -785,7 +834,13 @@ export declare const ProjectSettingsOverrides: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     reviewGuideInstructions: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     sourceControlWritingStyle: Schema.optionalKey<Schema.Union<readonly [Schema.Struct<{
@@ -814,6 +869,51 @@ export declare const ProjectSettingsOverrides: Schema.Struct<{
     providerInstances: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">, Schema.Struct<{
         readonly enabled: Schema.optionalKey<Schema.Boolean>;
     }>>>;
+    mcpServers: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly transport: Schema.optionalKey<Schema.Union<readonly [Schema.Struct<{
+            readonly type: Schema.Literal<"stdio">;
+            readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly args: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+            readonly env: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+        }>, Schema.Struct<{
+            readonly type: Schema.Literal<"http">;
+            readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly headers: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+            readonly oauth: Schema.optionalKey<Schema.Struct<{
+                readonly clientId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly issuer: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly tokenEndpoint: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly clientSecret: Schema.optionalKey<Schema.Struct<{
+                    readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                    readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                    readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                    readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                        readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    }>>;
+                }>>;
+            }>>;
+        }>]>>;
+    }>>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
+    disabledSkills: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
 }>;
 export type ProjectSettingsOverrides = typeof ProjectSettingsOverrides.Type;
 export declare const keepUnknownOverrideKeys: <Entry extends Schema.Struct<Schema.Struct.Fields>>(entry: Entry) => Schema.Codec<Entry["Type"], Entry["Encoded"], Entry["DecodingServices"], Entry["EncodingServices"]>;
@@ -891,6 +991,8 @@ export declare const StorageCleanupSettings: Schema.Struct<{
     readonly logsAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Int>, never>;
 }>;
 export type StorageCleanupSettings = typeof StorageCleanupSettings.Type;
+export declare const DEFAULT_WORKFLOW_SKIPPED_RUNS_KEPT = 500;
+export declare const MAX_WORKFLOW_SKIPPED_RUNS_KEPT = 10000;
 export declare const CloudSpeechCredentials: Schema.Struct<{
     readonly openai: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
         readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
@@ -901,6 +1003,10 @@ export declare const CloudSpeechCredentials: Schema.Struct<{
         readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>]>, never>;
     readonly openrouter: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+        readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+        readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>]>, never>;
+    readonly elevenlabs: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
         readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
         readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>]>, never>;
@@ -943,6 +1049,9 @@ export declare const ServerSettings: Schema.Struct<{
     /** Server-maintained history keeps old worktrees eligible for cleanup and review diffs. */
     readonly previousWorktreesDirectories: Schema.withDecodingDefault<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
     readonly responseStreamingMode: Schema.withDecodingDefault<Schema.Literals<readonly ["turn", "paragraph"]>, never>;
+    readonly agentFeedback: Schema.withDecodingDefault<Schema.Struct<{
+        readonly mode: Schema.withDecodingDefaultKey<Schema.Literals<readonly ["off", "on-request", "auto"]>, never>;
+    }>, never>;
     readonly enableProviderUpdateChecks: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly continueThreadsAfterServerUpdate: Schema.withDecodingDefault<Schema.Boolean, never>;
     /** Holds an OS sleep inhibitor while any run is active; closing a laptop lid still sleeps it. */
@@ -962,6 +1071,10 @@ export declare const ServerSettings: Schema.Struct<{
             readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>]>, never>;
         readonly openrouter: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly elevenlabs: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
             readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
             readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>]>, never>;
@@ -987,7 +1100,13 @@ export declare const ServerSettings: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>, never>;
     readonly projectAgentBrowserAccessOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Boolean>, never>;
     readonly defaultAutoPull: Schema.withDecodingDefault<Schema.Boolean, never>;
@@ -1030,7 +1149,13 @@ export declare const ServerSettings: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>, never>;
     readonly fallbackModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
         readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
@@ -1046,7 +1171,13 @@ export declare const ServerSettings: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>, never>;
     readonly defaultRuntimeMode: Schema.withDecodingDefault<Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>, never>;
     readonly projectSettingsOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Codec<{
@@ -1059,6 +1190,52 @@ export declare const ServerSettings: Schema.Struct<{
             }[] | undefined;
         } | null | undefined;
         readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: {
+            readonly [x: string]: {
+                readonly enabled: boolean;
+                readonly transport?: {
+                    readonly type: "stdio";
+                    readonly command: string;
+                    readonly args: readonly string[];
+                    readonly env: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                } | {
+                    readonly type: "http";
+                    readonly url: string;
+                    readonly headers: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                    readonly oauth?: {
+                        readonly clientId: string;
+                        readonly issuer?: string | undefined;
+                        readonly tokenEndpoint?: string | undefined;
+                        readonly clientSecret?: {
+                            readonly value: string;
+                            readonly sensitive: boolean;
+                            readonly valueRedacted?: boolean | undefined;
+                            readonly storedAs?: {
+                                readonly server: string;
+                            } | undefined;
+                        } | undefined;
+                    } | undefined;
+                } | undefined;
+            };
+        } | undefined;
         readonly worktreeCleanup?: {
             readonly mode: "off";
         } | {
@@ -1135,6 +1312,9 @@ export declare const ServerSettings: Schema.Struct<{
             readonly term: string;
             readonly aliases: readonly string[];
         }[] | undefined;
+        readonly disabledSkills?: {
+            readonly [x: string]: boolean;
+        } | undefined;
         readonly providerInstances?: {
             readonly [x: string & import("effect/Brand").Brand<"ProviderInstanceId">]: {
                 readonly enabled?: boolean | undefined;
@@ -1145,9 +1325,15 @@ export declare const ServerSettings: Schema.Struct<{
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: unknown;
         readonly worktreeCleanup?: {
             readonly mode: "off";
         } | {
@@ -1183,20 +1369,35 @@ export declare const ServerSettings: Schema.Struct<{
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | undefined;
         readonly threadTitleInstructions?: string | undefined;
         readonly sourceControlWriterModelSelection?: {
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly reviewGuideModelSelection?: {
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly reviewGuideInstructions?: string | undefined;
         readonly sourceControlWritingStyle?: string | {
@@ -1218,6 +1419,7 @@ export declare const ServerSettings: Schema.Struct<{
             readonly term: string;
             readonly aliases: readonly string[];
         }[] | undefined;
+        readonly disabledSkills?: unknown;
         readonly providerInstances?: {
             readonly [x: string]: {
                 readonly enabled?: boolean | undefined;
@@ -1226,10 +1428,13 @@ export declare const ServerSettings: Schema.Struct<{
     }, never, never>>, never>;
     /** Fold once so restarts cannot undo later UI resets. */
     readonly projectSettingsFolded: Schema.withDecodingDefault<Schema.Boolean, never>;
+    /** Rename old default provider names once so users can choose them again. */
+    readonly providerDisplayNamesMigrated: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly enableAgentDeviceAccess: Schema.withDecodingDefault<Schema.Boolean, never>;
     /** Enabling the Device panel must not grant providers device control. */
     readonly enableDeviceSupport: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly deviceOnboardingCompleted: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly githubStarPromptDismissed: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly deviceHosts: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
         readonly kind: Schema.withDecodingDefaultKey<Schema.Literal<"ssh">, never>;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1288,8 +1493,19 @@ export declare const ServerSettings: Schema.Struct<{
      * and tasks on another machine; tasks already running there finish.
      */
     readonly linkedEnvironmentsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    /**
+     * Beta: thread groups, for this machine's threads on every client and for its agents. Off hides
+     * groups and refuses agent edits; threads keep their group.
+     */
+    readonly threadGroupsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    /** Beta: durable workflows from the workflows folder of the T3 home. Off runs none of them. */
+    readonly workflowsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    /** Skipped top-level runs kept per workflow; older ones are deleted. */
+    readonly workflowSkippedRunsKept: Schema.withDecodingDefault<Schema.Int, never>;
     /** Beta: Claude and Codex predict the next prompt after completed turns. Codex follows a change at once; open Claude threads after they restart. */
     readonly promptSuggestionsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    /** Beta: agents reach HTTP MCP servers T3 signed in to through T3, which adds the sign-in. */
+    readonly mcpGatewayEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly sidebarAutoSettleKeepPullRequests: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly sidebarAutoSettleOnMerge: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly backgroundActivity: Schema.withDecodingDefault<Schema.Struct<{
@@ -1316,6 +1532,8 @@ export declare const ServerSettings: Schema.Struct<{
     readonly defaultAppearance: Schema.withDecodingDefault<Schema.Literals<readonly ["", "light", "dark", "system"]>, never>;
     readonly defaultAppearanceSetAt: Schema.withDecodingDefault<Schema.String, never>;
     readonly environmentIcon: Schema.withDecodingDefault<Schema.decodeTo<Schema.NullOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>, never>;
+    /** Empty uses the machine's name. */
+    readonly environmentName: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
     /** Null inherits t3.json, then local; omit it on the wire for older clients requiring a literal. */
     readonly defaultThreadEnvMode: Schema.decodeTo<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>, Schema.optionalKey<Schema.Unknown>, never, never>;
     readonly newWorktreesStartFromOrigin: Schema.withDecodingDefault<Schema.Boolean, never>;
@@ -1338,7 +1556,13 @@ export declare const ServerSettings: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>, never>;
     readonly threadTitleInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
     readonly branchNamingMode: Schema.withDecodingDefault<Schema.Literals<readonly ["static", "semantic", "custom"]>, never>;
@@ -1368,7 +1592,13 @@ export declare const ServerSettings: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>, never>;
     readonly reviewGuidesEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
     readonly reviewGuideModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
@@ -1385,7 +1615,13 @@ export declare const ServerSettings: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>, never>;
     readonly reviewGuideInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
     readonly pullRequestMergeMethod: Schema.withDecodingDefault<Schema.NullOr<Schema.Literals<readonly ["merge", "squash", "rebase", "fast-forward"]>>, never>;
@@ -1412,6 +1648,7 @@ export declare const ServerSettings: Schema.Struct<{
             }>>;
         }>, never, never>>>;
         readonly enabled: Schema.optionalKey<Schema.Boolean>;
+        readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
         readonly config: Schema.optionalKey<Schema.Unknown>;
     }>>, never>;
     readonly observability: Schema.withDecodingDefault<Schema.Struct<{
@@ -1423,7 +1660,7 @@ export declare const ServerSettings: Schema.Struct<{
     /** Hosts the add and publish project pickers offer, by kind. An unset host is off, except the default one. */
     readonly offeredSourceControlProviders: Schema.withDecodingDefault<Schema.$Record<Schema.String, Schema.Boolean>, never>;
     readonly usageLimitSources: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.String, "UsageLimitSourceId">, Schema.Struct<{
-        readonly kind: Schema.Literal<"cliproxy">;
+        readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
         readonly label: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly managementKey: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
@@ -1456,7 +1693,7 @@ export declare const ServerSettings: Schema.Struct<{
     }>>, never>;
     readonly usageModelAliases: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
     /** Sent by the Usage tab with each summary request to this environment; edit in settings.json. Invalid values are ignored. */
-    readonly usageModelFilter: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Struct<{
+    readonly usageModelFilter: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Struct<{
         readonly include: Schema.optional<Schema.$Array<Schema.Struct<{
             readonly provider: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1465,10 +1702,780 @@ export declare const ServerSettings: Schema.Struct<{
             readonly provider: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>>;
-    }>>, Schema.Unknown, never, never>>;
+    }>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
+    /** MCP servers T3 adds to every provider session, keyed by server name. */
+    readonly mcpServers: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly transport: Schema.Union<readonly [Schema.Struct<{
+            readonly type: Schema.Literal<"stdio">;
+            readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly args: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+            readonly env: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+        }>, Schema.Struct<{
+            readonly type: Schema.Literal<"http">;
+            readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly headers: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+            readonly oauth: Schema.optionalKey<Schema.Struct<{
+                readonly clientId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly issuer: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly tokenEndpoint: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly clientSecret: Schema.optionalKey<Schema.Struct<{
+                    readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                    readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                    readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                    readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                        readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    }>>;
+                }>>;
+            }>>;
+        }>]>;
+    }>>, never>;
+    /** Skill names hidden from every agent on this environment. */
+    readonly disabledSkills: Schema.withDecodingDefault<import("./baseSchemas.ts").ForwardCompatibleArray<Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
 }>;
 export type ServerSettings = typeof ServerSettings.Type;
 export declare const DEFAULT_SERVER_SETTINGS: ServerSettings;
+export declare const SparseServerSettings: Schema.$Record<Schema.String, Schema.Unknown>;
+export type SparseServerSettings = typeof SparseServerSettings.Type;
+export declare const ServerSettingsWirePatch: Schema.Struct<{
+    readonly set: Schema.$Record<Schema.String, Schema.Unknown>;
+    readonly reset: Schema.optionalKey<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
+}>;
+export type ServerSettingsWirePatch = typeof ServerSettingsWirePatch.Type;
+/** Compiled defaults digest gating sparse wire settings; mismatches fall back to full settings. */
+export declare const SERVER_SETTINGS_DEFAULTS_DIGEST: string;
+export declare function encodeSparseServerSettings(settings: ServerSettings): SparseServerSettings;
+export declare function decodeSparseServerSettings(sparse: SparseServerSettings): ServerSettings;
+export declare function diffServerSettingsWire(previous: ServerSettings, next: ServerSettings): ServerSettingsWirePatch;
+export declare function applyServerSettingsWirePatch(current: ServerSettings, patch: ServerSettingsWirePatch): ServerSettings;
+/** Opt-in sparse wire envelope for `server.updateSettings`; decodes transparently to `ServerSettings`. */
+export declare const ServerSettingsUpdateResult: Schema.decodeTo<Schema.toCodecJson<Schema.Struct<{
+    readonly sparseWire: Schema.optionalKey<Schema.Literal<true>>;
+    readonly favorites: Schema.withDecodingDefault<Schema.NullOr<Schema.$Array<Schema.Struct<{
+        readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>>, never>;
+    readonly providerModelPreferences: Schema.withDecodingDefault<Schema.NullOr<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">, Schema.Struct<{
+        readonly hiddenModels: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+        readonly modelOrder: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+    }>>>, never>;
+    readonly worktreeCleanup: Schema.withDecodingDefault<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
+        readonly mode: Schema.Literal<"off">;
+    }>, Schema.Struct<{
+        readonly mode: Schema.Literal<"custom">;
+        readonly rules: Schema.Struct<{
+            readonly worktreeKeepWhen: Schema.withDecodingDefault<Schema.Literals<readonly ["any-local-files", "uncommitted-changes", "tracked-changes"]>, never>;
+            readonly worktreeAfterDays: Schema.NullOr<Schema.Int>;
+            readonly worktreeSettledAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Int>, never>;
+            readonly worktreeOnMerge: Schema.Boolean;
+            readonly worktreeOnDelete: Schema.Boolean;
+            readonly worktreeUnchanged: Schema.Boolean;
+        }>;
+    }>]>>, never>;
+    readonly storageCleanup: Schema.withDecodingDefault<Schema.Struct<{
+        readonly worktreeKeepWhen: Schema.withDecodingDefault<Schema.Literals<readonly ["any-local-files", "uncommitted-changes", "tracked-changes"]>, never>;
+        readonly worktreeAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Int>, never>;
+        readonly worktreeSettledAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Int>, never>;
+        readonly worktreeOnMerge: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly worktreeOnDelete: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly worktreeUnchanged: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly browserArtifactsAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Int>, never>;
+        readonly logsAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Int>, never>;
+    }>, never>;
+    readonly worktreesDirectory: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly fastWorktreeCheckout: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly previousWorktreesDirectories: Schema.withDecodingDefault<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
+    readonly responseStreamingMode: Schema.withDecodingDefault<Schema.Literals<readonly ["turn", "paragraph"]>, never>;
+    readonly agentFeedback: Schema.withDecodingDefault<Schema.Struct<{
+        readonly mode: Schema.withDecodingDefaultKey<Schema.Literals<readonly ["off", "on-request", "auto"]>, never>;
+    }>, never>;
+    readonly enableProviderUpdateChecks: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly continueThreadsAfterServerUpdate: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly keepAwakeWhileAgentsWork: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly requireConnectDeviceApproval: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly enableAgentBrowserAccess: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly enablePreviewTunnel: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly cloudSpeechCredentials: Schema.withDecodingDefault<Schema.Struct<{
+        readonly openai: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly xai: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly openrouter: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly elevenlabs: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+    }>, never>;
+    readonly speechModelId: Schema.withDecodingDefault<Schema.String, never>;
+    readonly speechAcceleration: Schema.withDecodingDefault<Schema.Union<readonly [Schema.Literal<"auto">, Schema.Literal<"cpu">, Schema.String]>, never>;
+    readonly speechModelUnloadTimeout: Schema.withDecodingDefault<Schema.Literals<readonly ["never", "immediately", "min_2", "min_5", "min_10", "min_15", "hour_1"]>, never>;
+    readonly speechProjectCustomWords: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+        readonly term: Schema.String;
+        readonly aliases: Schema.$Array<Schema.String>;
+    }>>, never>;
+    readonly speechPostProcessingModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>>, never>;
+    readonly projectAgentBrowserAccessOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Boolean>, never>;
+    readonly defaultAutoPull: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly defaultProjectScripts: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly icon: Schema.Literals<readonly ["play", "test", "lint", "configure", "build", "debug"]>;
+        readonly runOnWorktreeCreate: Schema.Boolean;
+        readonly runOnSettle: Schema.optional<Schema.Boolean>;
+        readonly stopOnSettle: Schema.optional<Schema.Boolean>;
+        readonly async: Schema.optional<Schema.Boolean>;
+        readonly previewUrl: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
+    }>>, never>;
+    readonly projectScriptOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.NullOr<Schema.$Array<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly icon: Schema.Literals<readonly ["play", "test", "lint", "configure", "build", "debug"]>;
+        readonly runOnWorktreeCreate: Schema.Boolean;
+        readonly runOnSettle: Schema.optional<Schema.Boolean>;
+        readonly stopOnSettle: Schema.optional<Schema.Boolean>;
+        readonly async: Schema.optional<Schema.Boolean>;
+        readonly previewUrl: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
+    }>>>>, never>;
+    readonly projectAutoPullOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Boolean>, never>;
+    readonly defaultModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>>, never>;
+    readonly fallbackModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>>, never>;
+    readonly defaultRuntimeMode: Schema.withDecodingDefault<Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>, never>;
+    readonly projectSettingsOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.Codec<{
+        readonly defaultModelSelection?: {
+            readonly instanceId: string & import("effect/Brand").Brand<"ProviderInstanceId">;
+            readonly model: string;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | undefined;
+        } | null | undefined;
+        readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: {
+            readonly [x: string]: {
+                readonly enabled: boolean;
+                readonly transport?: {
+                    readonly type: "stdio";
+                    readonly command: string;
+                    readonly args: readonly string[];
+                    readonly env: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                } | {
+                    readonly type: "http";
+                    readonly url: string;
+                    readonly headers: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                    readonly oauth?: {
+                        readonly clientId: string;
+                        readonly issuer?: string | undefined;
+                        readonly tokenEndpoint?: string | undefined;
+                        readonly clientSecret?: {
+                            readonly value: string;
+                            readonly sensitive: boolean;
+                            readonly valueRedacted?: boolean | undefined;
+                            readonly storedAs?: {
+                                readonly server: string;
+                            } | undefined;
+                        } | undefined;
+                    } | undefined;
+                } | undefined;
+            };
+        } | undefined;
+        readonly worktreeCleanup?: {
+            readonly mode: "off";
+        } | {
+            readonly mode: "custom";
+            readonly rules: {
+                readonly worktreeKeepWhen: "any-local-files" | "uncommitted-changes" | "tracked-changes";
+                readonly worktreeAfterDays: number | null;
+                readonly worktreeSettledAfterDays: number | null;
+                readonly worktreeOnMerge: boolean;
+                readonly worktreeOnDelete: boolean;
+                readonly worktreeUnchanged: boolean;
+            };
+        } | null | undefined;
+        readonly defaultRuntimeMode?: "auto" | "approval-required" | "auto-accept-edits" | "full-access" | undefined;
+        readonly newWorktreesStartFromOrigin?: boolean | undefined;
+        readonly worktreeSubmodules?: "none" | "recursive" | "top-level" | undefined;
+        readonly defaultAutoPull?: boolean | undefined;
+        readonly defaultProjectScripts?: readonly {
+            readonly name: string;
+            readonly id: string;
+            readonly icon: "play" | "test" | "lint" | "configure" | "build" | "debug";
+            readonly command: string;
+            readonly runOnWorktreeCreate: boolean;
+            readonly runOnSettle?: boolean | undefined;
+            readonly stopOnSettle?: boolean | undefined;
+            readonly async?: boolean | undefined;
+            readonly previewUrl?: string | undefined;
+            readonly autoOpenPreview?: boolean | undefined;
+        }[] | undefined;
+        readonly enableAgentBrowserAccess?: boolean | undefined;
+        readonly enableAgentDeviceAccess?: boolean | undefined;
+        readonly textGenerationModelSelection?: {
+            readonly instanceId: string & import("effect/Brand").Brand<"ProviderInstanceId">;
+            readonly model: string;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | undefined;
+        } | undefined;
+        readonly threadTitleInstructions?: string | undefined;
+        readonly sourceControlWriterModelSelection?: {
+            readonly instanceId: string & import("effect/Brand").Brand<"ProviderInstanceId">;
+            readonly model: string;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | undefined;
+        } | null | undefined;
+        readonly reviewGuideModelSelection?: {
+            readonly instanceId: string & import("effect/Brand").Brand<"ProviderInstanceId">;
+            readonly model: string;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | undefined;
+        } | null | undefined;
+        readonly reviewGuideInstructions?: string | undefined;
+        readonly sourceControlWritingStyle?: {
+            readonly mode: "custom" | "repo_conventions" | "conventional_commits";
+            readonly customInstructions: string;
+            readonly followChangeRequestTemplates: boolean;
+        } | undefined;
+        readonly removeAgentCreditsOnMerge?: boolean | undefined;
+        readonly branchNamingMode?: "custom" | "static" | "semantic" | undefined;
+        readonly branchNamePrefix?: string | undefined;
+        readonly branchNameInstructions?: string | undefined;
+        readonly pullRequestMergeMethod?: "merge" | "squash" | "rebase" | "fast-forward" | null | undefined;
+        readonly sidebarAutoSettleOnMerge?: boolean | undefined;
+        readonly sidebarAutoSettleAfterDays?: number | null | undefined;
+        readonly sidebarAutoSettleKeepPullRequests?: boolean | undefined;
+        readonly continueThreadsAfterServerUpdate?: boolean | undefined;
+        readonly responseStreamingMode?: "turn" | "paragraph" | undefined;
+        readonly speechProjectCustomWords?: readonly {
+            readonly term: string;
+            readonly aliases: readonly string[];
+        }[] | undefined;
+        readonly disabledSkills?: {
+            readonly [x: string]: boolean;
+        } | undefined;
+        readonly providerInstances?: {
+            readonly [x: string & import("effect/Brand").Brand<"ProviderInstanceId">]: {
+                readonly enabled?: boolean | undefined;
+            };
+        } | undefined;
+    }, {
+        readonly defaultModelSelection?: {
+            readonly model: unknown;
+            readonly provider?: unknown;
+            readonly instanceId?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
+        } | null | undefined;
+        readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: unknown;
+        readonly worktreeCleanup?: {
+            readonly mode: "off";
+        } | {
+            readonly mode: "custom";
+            readonly rules: {
+                readonly worktreeAfterDays: number | null;
+                readonly worktreeOnMerge: boolean;
+                readonly worktreeOnDelete: boolean;
+                readonly worktreeUnchanged: boolean;
+                readonly worktreeKeepWhen?: "any-local-files" | "uncommitted-changes" | "tracked-changes" | undefined;
+                readonly worktreeSettledAfterDays?: number | null | undefined;
+            };
+        } | null | undefined;
+        readonly defaultRuntimeMode?: "auto" | "approval-required" | "auto-accept-edits" | "full-access" | undefined;
+        readonly newWorktreesStartFromOrigin?: boolean | undefined;
+        readonly worktreeSubmodules?: unknown;
+        readonly defaultAutoPull?: boolean | undefined;
+        readonly defaultProjectScripts?: readonly {
+            readonly name: string;
+            readonly id: string;
+            readonly icon: "play" | "test" | "lint" | "configure" | "build" | "debug";
+            readonly command: string;
+            readonly runOnWorktreeCreate: boolean;
+            readonly runOnSettle?: boolean | undefined;
+            readonly stopOnSettle?: boolean | undefined;
+            readonly async?: boolean | undefined;
+            readonly previewUrl?: string | undefined;
+            readonly autoOpenPreview?: boolean | undefined;
+        }[] | undefined;
+        readonly enableAgentBrowserAccess?: boolean | undefined;
+        readonly enableAgentDeviceAccess?: boolean | undefined;
+        readonly textGenerationModelSelection?: {
+            readonly model: unknown;
+            readonly provider?: unknown;
+            readonly instanceId?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
+        } | undefined;
+        readonly threadTitleInstructions?: string | undefined;
+        readonly sourceControlWriterModelSelection?: {
+            readonly model: unknown;
+            readonly provider?: unknown;
+            readonly instanceId?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
+        } | null | undefined;
+        readonly reviewGuideModelSelection?: {
+            readonly model: unknown;
+            readonly provider?: unknown;
+            readonly instanceId?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
+        } | null | undefined;
+        readonly reviewGuideInstructions?: string | undefined;
+        readonly sourceControlWritingStyle?: string | {
+            readonly mode?: "custom" | "repo_conventions" | "conventional_commits" | undefined;
+            readonly customInstructions?: string | undefined;
+            readonly followChangeRequestTemplates?: boolean | undefined;
+        } | undefined;
+        readonly removeAgentCreditsOnMerge?: boolean | undefined;
+        readonly branchNamingMode?: "custom" | "static" | "semantic" | undefined;
+        readonly branchNamePrefix?: string | undefined;
+        readonly branchNameInstructions?: string | undefined;
+        readonly pullRequestMergeMethod?: "merge" | "squash" | "rebase" | "fast-forward" | null | undefined;
+        readonly sidebarAutoSettleOnMerge?: boolean | undefined;
+        readonly sidebarAutoSettleAfterDays?: number | null | undefined;
+        readonly sidebarAutoSettleKeepPullRequests?: boolean | undefined;
+        readonly continueThreadsAfterServerUpdate?: boolean | undefined;
+        readonly responseStreamingMode?: "turn" | "paragraph" | undefined;
+        readonly speechProjectCustomWords?: readonly {
+            readonly term: string;
+            readonly aliases: readonly string[];
+        }[] | undefined;
+        readonly disabledSkills?: unknown;
+        readonly providerInstances?: {
+            readonly [x: string]: {
+                readonly enabled?: boolean | undefined;
+            };
+        } | undefined;
+    }, never, never>>, never>;
+    readonly projectSettingsFolded: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly providerDisplayNamesMigrated: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly enableAgentDeviceAccess: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly enableDeviceSupport: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly deviceOnboardingCompleted: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly githubStarPromptDismissed: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly deviceHosts: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+        readonly kind: Schema.withDecodingDefaultKey<Schema.Literal<"ssh">, never>;
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly target: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly identityFile: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly port: Schema.optional<Schema.Int>;
+    }>>, never>;
+    readonly easDeviceHosts: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+        readonly kind: Schema.Literal<"eas">;
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly appId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly accessToken: Schema.withDecodingDefaultKey<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly maxSessionMinutes: Schema.withDecodingDefaultKey<Schema.Int, never>;
+        readonly idleMinutes: Schema.withDecodingDefaultKey<Schema.Int, never>;
+        readonly maxConcurrentSessions: Schema.withDecodingDefaultKey<Schema.Int, never>;
+    }>>, never>;
+    readonly simlockDeviceHosts: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+        readonly kind: Schema.Literal<"simlock">;
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly gatewayUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly agentToken: Schema.withDecodingDefaultKey<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly maxLeases: Schema.withDecodingDefaultKey<Schema.Int, never>;
+        readonly maxLeaseMinutes: Schema.withDecodingDefaultKey<Schema.Int, never>;
+    }>>, never>;
+    readonly simlockDeviceHostsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly sidebarAutoSettleAfterDays: Schema.withDecodingDefault<Schema.NullOr<Schema.Number>, never>;
+    readonly compactIdleThreads: Schema.withDecodingDefault<Schema.Union<readonly [Schema.Boolean, Schema.Literals<("off" | "beforeCacheExpires" | "onReturn")[]>]>, never>;
+    readonly idleCompaction: Schema.optionalKey<Schema.Literals<("off" | "beforeCacheExpires" | "onReturn")[]>>;
+    readonly snoozeLimitedThreads: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly autoResumeLimitedThreads: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly snoozePresets: Schema.withDecodingDefault<Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+        readonly kind: Schema.Literal<"after">;
+        readonly minutes: Schema.Int;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"at">;
+        readonly day: Schema.Literals<readonly ["today", "tomorrow", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]>;
+        readonly time: Schema.String;
+    }>]>>, never>;
+    readonly hiddenThreadTags: Schema.withDecodingDefault<Schema.decodeTo<Schema.$Array<Schema.String>, Schema.$Array<Schema.Unknown>, never, never>, never>;
+    readonly hideTaggedThreads: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly guestSharingEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly linkedEnvironmentsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly threadGroupsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly workflowsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly workflowSkippedRunsKept: Schema.withDecodingDefault<Schema.Int, never>;
+    readonly promptSuggestionsEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly mcpGatewayEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly sidebarAutoSettleKeepPullRequests: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly sidebarAutoSettleOnMerge: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly backgroundActivity: Schema.withDecodingDefault<Schema.Struct<{
+        readonly schemaVersion: Schema.withDecodingDefault<Schema.Literal<1>, never>;
+        readonly profile: Schema.withDecodingDefault<Schema.Literals<readonly ["balanced", "performance", "battery-saver", "custom"]>, never>;
+        readonly baseProfile: Schema.optionalKey<Schema.Literals<readonly ["balanced", "performance", "battery-saver"]>>;
+        readonly overrides: Schema.withDecodingDefault<Schema.Struct<{
+            readonly automaticGitFetchInterval: Schema.optionalKey<Schema.DurationFromMillis>;
+            readonly providerHealthRefreshInterval: Schema.optionalKey<Schema.DurationFromMillis>;
+            readonly hostPowerMonitorActiveInterval: Schema.optionalKey<Schema.DurationFromMillis>;
+            readonly hostPowerMonitorIdleInterval: Schema.optionalKey<Schema.DurationFromMillis>;
+            readonly pauseWhenHostLocked: Schema.optionalKey<Schema.Boolean>;
+            readonly pauseWhenHostLowPower: Schema.optionalKey<Schema.Boolean>;
+            readonly pauseWhenClientLowPower: Schema.optionalKey<Schema.Boolean>;
+            readonly pauseWhenOnBattery: Schema.optionalKey<Schema.Boolean>;
+        }>, never>;
+    }>, never>;
+    readonly automaticGitFetchInterval: Schema.withDecodingDefault<Schema.DurationFromMillis, never>;
+    readonly providerHealthRefreshInterval: Schema.withDecodingDefault<Schema.DurationFromMillis, never>;
+    readonly backgroundActivityProfile: Schema.withDecodingDefault<Schema.Literals<readonly ["balanced", "performance", "battery-saver"]>, never>;
+    readonly defaultTheme: Schema.withDecodingDefault<Schema.String, never>;
+    readonly defaultThemeSetAt: Schema.withDecodingDefault<Schema.String, never>;
+    readonly defaultAppearance: Schema.withDecodingDefault<Schema.Literals<readonly ["", "light", "dark", "system"]>, never>;
+    readonly defaultAppearanceSetAt: Schema.withDecodingDefault<Schema.String, never>;
+    readonly environmentIcon: Schema.withDecodingDefault<Schema.decodeTo<Schema.NullOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>, never>;
+    readonly environmentName: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly defaultThreadEnvMode: Schema.decodeTo<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>, Schema.optionalKey<Schema.Unknown>, never, never>;
+    readonly newWorktreesStartFromOrigin: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly worktreeSubmodules: Schema.withDecodingDefault<Schema.decodeTo<Schema.NullOr<Schema.Literals<readonly ["recursive", "top-level", "none"]>>, Schema.Unknown, never, never>, never>;
+    readonly addProjectBaseDirectory: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly ghqCloneLayout: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly textGenerationModelSelection: Schema.withDecodingDefault<Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>, never>;
+    readonly threadTitleInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly branchNamingMode: Schema.withDecodingDefault<Schema.Literals<readonly ["static", "semantic", "custom"]>, never>;
+    readonly branchNamePrefix: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly branchNameInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly removeAgentCreditsOnMerge: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly sourceControlWritingStyle: Schema.withDecodingDefault<Schema.Union<readonly [Schema.Struct<{
+        readonly mode: Schema.withDecodingDefault<Schema.Literals<readonly ["repo_conventions", "conventional_commits", "custom"]>, never>;
+        readonly customInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+        readonly followChangeRequestTemplates: Schema.withDecodingDefault<Schema.Boolean, never>;
+    }>, Schema.decodeTo<Schema.toType<Schema.Struct<{
+        readonly mode: Schema.withDecodingDefault<Schema.Literals<readonly ["repo_conventions", "conventional_commits", "custom"]>, never>;
+        readonly customInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+        readonly followChangeRequestTemplates: Schema.withDecodingDefault<Schema.Boolean, never>;
+    }>>, Schema.decodeTo<Schema.String, Schema.String, never, never>, never, never>]>, never>;
+    readonly sourceControlWriterModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>>, never>;
+    readonly reviewGuidesEnabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    readonly reviewGuideModelSelection: Schema.withDecodingDefault<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>>, never>;
+    readonly reviewGuideInstructions: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    readonly pullRequestMergeMethod: Schema.withDecodingDefault<Schema.NullOr<Schema.Literals<readonly ["merge", "squash", "rebase", "fast-forward"]>>, never>;
+    readonly providerInstances: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">, Schema.Struct<{
+        readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+        readonly displayName: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly accentColor: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly environment: Schema.optionalKey<Schema.$Array<Schema.decodeTo<Schema.toType<Schema.Struct<{
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.String, Schema.Struct<{
+                readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+                readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>]>;
+            readonly sensitive: Schema.Boolean;
+            readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+        }>>, Schema.Struct<{
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.withDecodingDefault<Schema.String, never>;
+            readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+            readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+            readonly secret: Schema.optionalKey<Schema.Struct<{
+                readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+                readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>>;
+        }>, never, never>>>;
+        readonly enabled: Schema.optionalKey<Schema.Boolean>;
+        readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
+        readonly config: Schema.optionalKey<Schema.Unknown>;
+    }>>, never>;
+    readonly observability: Schema.withDecodingDefault<Schema.Struct<{
+        readonly otlpTracesUrl: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+        readonly otlpMetricsUrl: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+        readonly otlpLogsUrl: Schema.withDecodingDefault<Schema.decodeTo<Schema.String, Schema.String, never, never>, never>;
+    }>, never>;
+    readonly sourceControlHosts: Schema.withDecodingDefault<Schema.$Record<Schema.String, Schema.$Record<Schema.String, Schema.Unknown>>, never>;
+    readonly offeredSourceControlProviders: Schema.withDecodingDefault<Schema.$Record<Schema.String, Schema.Boolean>, never>;
+    readonly usageLimitSources: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.String, "UsageLimitSourceId">, Schema.Struct<{
+        readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
+        readonly label: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly managementKey: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    }>>, never>;
+    readonly textGenerators: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">, Schema.Struct<{
+        readonly kind: Schema.Literals<readonly ["openaiCompatible", "anthropic"]>;
+        readonly label: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly baseUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly apiKey: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>, never>;
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+    }>>, never>;
+    readonly secretProviders: Schema.withDecodingDefault<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">, Schema.Struct<{
+        readonly kind: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderKind">;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly config: Schema.optionalKey<Schema.Unknown>;
+    }>>, never>;
+    readonly usageHistoryRetentionDays: Schema.withDecodingDefault<Schema.Union<readonly [Schema.Int, Schema.Literal<"unlimited">]>, never>;
+    readonly usagePriceOverrides: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+        readonly inputCostPerMillionTokens: Schema.Number;
+        readonly outputCostPerMillionTokens: Schema.Number;
+        readonly cacheReadCostPerMillionTokens: Schema.optionalKey<Schema.Number>;
+        readonly cacheWriteCostPerMillionTokens: Schema.optionalKey<Schema.Number>;
+    }>>, never>;
+    readonly usageModelAliases: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
+    readonly usageModelFilter: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Struct<{
+        readonly include: Schema.optional<Schema.$Array<Schema.Struct<{
+            readonly provider: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>>;
+        readonly exclude: Schema.optional<Schema.$Array<Schema.Struct<{
+            readonly provider: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>>;
+    }>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
+    readonly mcpServers: Schema.withDecodingDefault<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly transport: Schema.Union<readonly [Schema.Struct<{
+            readonly type: Schema.Literal<"stdio">;
+            readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly args: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+            readonly env: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+        }>, Schema.Struct<{
+            readonly type: Schema.Literal<"http">;
+            readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly headers: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+            readonly oauth: Schema.optionalKey<Schema.Struct<{
+                readonly clientId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly issuer: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly tokenEndpoint: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly clientSecret: Schema.optionalKey<Schema.Struct<{
+                    readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                    readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                    readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                    readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                        readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    }>>;
+                }>>;
+            }>>;
+        }>]>;
+    }>>, never>;
+    readonly disabledSkills: Schema.withDecodingDefault<import("./baseSchemas.ts").ForwardCompatibleArray<Schema.decodeTo<Schema.String, Schema.String, never, never>>, never>;
+}>>, Schema.declare<unknown, unknown>, never, never>;
 export declare const providerInstanceConfigEnabledFlag: (config: unknown) => boolean | undefined;
 export declare const isUnconfiguredDefaultInstanceEnabled: (instanceId: ProviderInstanceId) => boolean;
 export declare const resolveProviderInstanceEnabled: (instance: Pick<ProviderInstanceConfig, "driver" | "enabled" | "config">) => boolean;
@@ -1580,6 +2587,9 @@ export declare const ServerSettingsPatch: Schema.Struct<{
     readonly worktreesDirectory: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly fastWorktreeCheckout: Schema.optionalKey<Schema.Boolean>;
     readonly responseStreamingMode: Schema.optionalKey<Schema.Literals<readonly ["turn", "paragraph"]>>;
+    readonly agentFeedback: Schema.optionalKey<Schema.Struct<{
+        readonly mode: Schema.Literals<readonly ["off", "on-request", "auto"]>;
+    }>>;
     readonly enableProviderUpdateChecks: Schema.optionalKey<Schema.Boolean>;
     readonly continueThreadsAfterServerUpdate: Schema.optionalKey<Schema.Boolean>;
     readonly keepAwakeWhileAgentsWork: Schema.optionalKey<Schema.Boolean>;
@@ -1596,6 +2606,10 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>]>>;
         readonly openrouter: Schema.optionalKey<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>>;
+        readonly elevenlabs: Schema.optionalKey<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
             readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
             readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>]>>;
@@ -1621,7 +2635,13 @@ export declare const ServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly projectAgentBrowserAccessOverrides: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.NullOr<Schema.Boolean>>>;
     readonly defaultAutoPull: Schema.optionalKey<Schema.Boolean>;
@@ -1664,7 +2684,13 @@ export declare const ServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly defaultRuntimeMode: Schema.optionalKey<Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>>;
     readonly fallbackModelSelection: Schema.optionalKey<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
@@ -1681,7 +2707,13 @@ export declare const ServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     /** Replaces each project's override set; null removes it. Omitted providerInstances retains its stored value. */
     readonly projectSettingsOverrides: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.NullOr<Schema.Codec<{
@@ -1694,6 +2726,52 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             }[] | undefined;
         } | null | undefined;
         readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: {
+            readonly [x: string]: {
+                readonly enabled: boolean;
+                readonly transport?: {
+                    readonly type: "stdio";
+                    readonly command: string;
+                    readonly args: readonly string[];
+                    readonly env: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                } | {
+                    readonly type: "http";
+                    readonly url: string;
+                    readonly headers: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                    readonly oauth?: {
+                        readonly clientId: string;
+                        readonly issuer?: string | undefined;
+                        readonly tokenEndpoint?: string | undefined;
+                        readonly clientSecret?: {
+                            readonly value: string;
+                            readonly sensitive: boolean;
+                            readonly valueRedacted?: boolean | undefined;
+                            readonly storedAs?: {
+                                readonly server: string;
+                            } | undefined;
+                        } | undefined;
+                    } | undefined;
+                } | undefined;
+            };
+        } | undefined;
         readonly worktreeCleanup?: {
             readonly mode: "off";
         } | {
@@ -1770,6 +2848,9 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             readonly term: string;
             readonly aliases: readonly string[];
         }[] | undefined;
+        readonly disabledSkills?: {
+            readonly [x: string]: boolean;
+        } | undefined;
         readonly providerInstances?: {
             readonly [x: string & import("effect/Brand").Brand<"ProviderInstanceId">]: {
                 readonly enabled?: boolean | undefined;
@@ -1780,9 +2861,15 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: unknown;
         readonly worktreeCleanup?: {
             readonly mode: "off";
         } | {
@@ -1818,20 +2905,35 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | undefined;
         readonly threadTitleInstructions?: string | undefined;
         readonly sourceControlWriterModelSelection?: {
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly reviewGuideModelSelection?: {
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly reviewGuideInstructions?: string | undefined;
         readonly sourceControlWritingStyle?: {
@@ -1853,6 +2955,7 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             readonly term: string;
             readonly aliases: readonly string[];
         }[] | undefined;
+        readonly disabledSkills?: unknown;
         readonly providerInstances?: {
             readonly [x: string]: {
                 readonly enabled?: boolean | undefined;
@@ -1862,6 +2965,7 @@ export declare const ServerSettingsPatch: Schema.Struct<{
     readonly enableAgentDeviceAccess: Schema.optionalKey<Schema.Boolean>;
     readonly enableDeviceSupport: Schema.optionalKey<Schema.Boolean>;
     readonly deviceOnboardingCompleted: Schema.optionalKey<Schema.Boolean>;
+    readonly githubStarPromptDismissed: Schema.optionalKey<Schema.Boolean>;
     readonly deviceHosts: Schema.optionalKey<Schema.$Array<Schema.Struct<{
         readonly kind: Schema.withDecodingDefaultKey<Schema.Literal<"ssh">, never>;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1915,7 +3019,11 @@ export declare const ServerSettingsPatch: Schema.Struct<{
     readonly hideTaggedThreads: Schema.optionalKey<Schema.Boolean>;
     readonly guestSharingEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly linkedEnvironmentsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly threadGroupsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly workflowsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly workflowSkippedRunsKept: Schema.optionalKey<Schema.Int>;
     readonly promptSuggestionsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly mcpGatewayEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly backgroundActivity: Schema.optionalKey<Schema.Struct<{
         readonly schemaVersion: Schema.optionalKey<Schema.Literal<1>>;
         readonly profile: Schema.optionalKey<Schema.Literals<readonly ["balanced", "performance", "battery-saver", "custom"]>>;
@@ -1939,6 +3047,7 @@ export declare const ServerSettingsPatch: Schema.Struct<{
     readonly defaultAppearance: Schema.optionalKey<Schema.Literals<readonly ["", "light", "dark", "system"]>>;
     readonly defaultAppearanceSetAt: Schema.optionalKey<Schema.String>;
     readonly environmentIcon: Schema.optionalKey<Schema.NullOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>;
+    readonly environmentName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly defaultThreadEnvMode: Schema.optionalKey<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
     readonly newWorktreesStartFromOrigin: Schema.optionalKey<Schema.Boolean>;
     readonly worktreeSubmodules: Schema.optionalKey<Schema.NullOr<Schema.Literals<readonly ["recursive", "top-level", "none"]>>>;
@@ -1979,7 +3088,13 @@ export declare const ServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly reviewGuidesEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly reviewGuideModelSelection: Schema.optionalKey<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
@@ -1996,7 +3111,13 @@ export declare const ServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly reviewGuideInstructions: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly pullRequestMergeMethod: Schema.optionalKey<Schema.NullOr<Schema.Literals<readonly ["merge", "squash", "rebase", "fast-forward"]>>>;
@@ -2031,10 +3152,11 @@ export declare const ServerSettingsPatch: Schema.Struct<{
             }>>;
         }>, never, never>>>;
         readonly enabled: Schema.optionalKey<Schema.Boolean>;
+        readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
         readonly config: Schema.optionalKey<Schema.Unknown>;
     }>>>;
     readonly usageLimitSources: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.String, "UsageLimitSourceId">, Schema.NullOr<Schema.Struct<{
-        readonly kind: Schema.Literal<"cliproxy">;
+        readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
         readonly label: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly managementKey: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
@@ -2066,6 +3188,55 @@ export declare const ServerSettingsPatch: Schema.Struct<{
         readonly cacheWriteCostPerMillionTokens: Schema.optionalKey<Schema.Number>;
     }>>>>;
     readonly usageModelAliases: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>>;
+    /**
+     * Each entry replaces one server; `null` removes it. A sensitive variable
+     * sent back with `valueRedacted` and no value keeps its stored secret.
+     */
+    readonly mcpServers: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.NullOr<Schema.Struct<{
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly transport: Schema.Union<readonly [Schema.Struct<{
+            readonly type: Schema.Literal<"stdio">;
+            readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly args: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+            readonly env: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+        }>, Schema.Struct<{
+            readonly type: Schema.Literal<"http">;
+            readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly headers: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+            readonly oauth: Schema.optionalKey<Schema.Struct<{
+                readonly clientId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly issuer: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly tokenEndpoint: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly clientSecret: Schema.optionalKey<Schema.Struct<{
+                    readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                    readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                    readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                    readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                        readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    }>>;
+                }>>;
+            }>>;
+        }>]>;
+    }>>>>;
+    readonly disabledSkills: Schema.optionalKey<import("./baseSchemas.ts").ForwardCompatibleArray<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
 }>;
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 /** The theme service sets theme defaults after it validates them, so clients cannot. */
@@ -2092,6 +3263,52 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             }[] | undefined;
         } | null | undefined;
         readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: {
+            readonly [x: string]: {
+                readonly enabled: boolean;
+                readonly transport?: {
+                    readonly type: "stdio";
+                    readonly command: string;
+                    readonly args: readonly string[];
+                    readonly env: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                } | {
+                    readonly type: "http";
+                    readonly url: string;
+                    readonly headers: readonly {
+                        readonly value: string;
+                        readonly name: string;
+                        readonly sensitive: boolean;
+                        readonly valueRedacted?: boolean | undefined;
+                        readonly storedAs?: {
+                            readonly server: string;
+                            readonly variable: string;
+                        } | undefined;
+                    }[];
+                    readonly oauth?: {
+                        readonly clientId: string;
+                        readonly issuer?: string | undefined;
+                        readonly tokenEndpoint?: string | undefined;
+                        readonly clientSecret?: {
+                            readonly value: string;
+                            readonly sensitive: boolean;
+                            readonly valueRedacted?: boolean | undefined;
+                            readonly storedAs?: {
+                                readonly server: string;
+                            } | undefined;
+                        } | undefined;
+                    } | undefined;
+                } | undefined;
+            };
+        } | undefined;
         readonly worktreeCleanup?: {
             readonly mode: "off";
         } | {
@@ -2168,6 +3385,9 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             readonly term: string;
             readonly aliases: readonly string[];
         }[] | undefined;
+        readonly disabledSkills?: {
+            readonly [x: string]: boolean;
+        } | undefined;
         readonly providerInstances?: {
             readonly [x: string & import("effect/Brand").Brand<"ProviderInstanceId">]: {
                 readonly enabled?: boolean | undefined;
@@ -2178,9 +3398,15 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly defaultThreadEnvMode?: "local" | "worktree" | undefined;
+        readonly mcpServers?: unknown;
         readonly worktreeCleanup?: {
             readonly mode: "off";
         } | {
@@ -2216,20 +3442,35 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | undefined;
         readonly threadTitleInstructions?: string | undefined;
         readonly sourceControlWriterModelSelection?: {
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly reviewGuideModelSelection?: {
             readonly model: unknown;
             readonly provider?: unknown;
             readonly instanceId?: unknown;
-            readonly options?: unknown;
+            readonly options?: readonly {
+                readonly id: string;
+                readonly value: string | boolean;
+            }[] | {
+                readonly [x: string]: unknown;
+            } | null | undefined;
         } | null | undefined;
         readonly reviewGuideInstructions?: string | undefined;
         readonly sourceControlWritingStyle?: {
@@ -2251,6 +3492,7 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             readonly term: string;
             readonly aliases: readonly string[];
         }[] | undefined;
+        readonly disabledSkills?: unknown;
         readonly providerInstances?: {
             readonly [x: string]: {
                 readonly enabled?: boolean | undefined;
@@ -2258,7 +3500,7 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         } | undefined;
     }, never, never>>>>;
     readonly usageLimitSources: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.String, "UsageLimitSourceId">, Schema.NullOr<Schema.Struct<{
-        readonly kind: Schema.Literal<"cliproxy">;
+        readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
         readonly label: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly managementKey: Schema.withDecodingDefault<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
@@ -2275,6 +3517,10 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
     }>>>>;
     readonly usageModelAliases: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>>;
     readonly environmentIcon: Schema.optionalKey<Schema.NullOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>;
+    readonly environmentName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly agentFeedback: Schema.optionalKey<Schema.Struct<{
+        readonly mode: Schema.Literals<readonly ["off", "on-request", "auto"]>;
+    }>>;
     readonly defaultModelSelection: Schema.optionalKey<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
         readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
         readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -2289,10 +3535,61 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly defaultThreadEnvMode: Schema.optionalKey<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
+    readonly mcpServers: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.NullOr<Schema.Struct<{
+        readonly enabled: Schema.withDecodingDefault<Schema.Boolean, never>;
+        readonly transport: Schema.Union<readonly [Schema.Struct<{
+            readonly type: Schema.Literal<"stdio">;
+            readonly command: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly args: Schema.withDecodingDefault<Schema.$Array<Schema.String>, never>;
+            readonly env: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+        }>, Schema.Struct<{
+            readonly type: Schema.Literal<"http">;
+            readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly headers: Schema.withDecodingDefault<Schema.$Array<Schema.Struct<{
+                readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                    readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly variable: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>>;
+            }>>, never>;
+            readonly oauth: Schema.optionalKey<Schema.Struct<{
+                readonly clientId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly issuer: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly tokenEndpoint: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly clientSecret: Schema.optionalKey<Schema.Struct<{
+                    readonly value: Schema.withDecodingDefault<Schema.String, never>;
+                    readonly sensitive: Schema.withDecodingDefault<Schema.Boolean, never>;
+                    readonly valueRedacted: Schema.optionalKey<Schema.Boolean>;
+                    readonly storedAs: Schema.optionalKey<Schema.Struct<{
+                        readonly server: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    }>>;
+                }>>;
+            }>>;
+        }>]>;
+    }>>>>;
     readonly idleCompaction: Schema.optionalKey<Schema.Literals<("off" | "beforeCacheExpires" | "onReturn")[]>>;
+    readonly githubStarPromptDismissed: Schema.optionalKey<Schema.Boolean>;
     readonly favorites: Schema.optionalKey<Schema.$Array<Schema.Struct<{
         readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
         readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -2360,7 +3657,13 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly reviewGuideModelSelection: Schema.optionalKey<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
         readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
@@ -2376,7 +3679,13 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly reviewGuideInstructions: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly sourceControlWritingStyle: Schema.optionalKey<Schema.Struct<{
@@ -2398,6 +3707,7 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         readonly term: Schema.String;
         readonly aliases: Schema.$Array<Schema.String>;
     }>>>;
+    readonly disabledSkills: Schema.optionalKey<import("./baseSchemas.ts").ForwardCompatibleArray<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
     readonly providerInstances: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">, Schema.Struct<{
         readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
         readonly displayName: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -2421,6 +3731,7 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             }>>;
         }>, never, never>>>;
         readonly enabled: Schema.optionalKey<Schema.Boolean>;
+        readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
         readonly config: Schema.optionalKey<Schema.Unknown>;
     }>>>;
     readonly enableProviderUpdateChecks: Schema.optionalKey<Schema.Boolean>;
@@ -2437,6 +3748,10 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
             readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>]>>;
         readonly openrouter: Schema.optionalKey<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
+            readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
+            readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>]>>;
+        readonly elevenlabs: Schema.optionalKey<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Struct<{
             readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SecretProviderId">;
             readonly reference: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>]>>;
@@ -2458,7 +3773,13 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly projectAgentBrowserAccessOverrides: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.NullOr<Schema.Boolean>>>;
     readonly projectScriptOverrides: Schema.optionalKey<Schema.$Record<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">, Schema.NullOr<Schema.$Array<Schema.Struct<{
@@ -2488,7 +3809,13 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly enableDeviceSupport: Schema.optionalKey<Schema.Boolean>;
     readonly deviceOnboardingCompleted: Schema.optionalKey<Schema.Boolean>;
@@ -2541,7 +3868,11 @@ export declare const ClientServerSettingsPatch: Schema.Struct<{
     readonly hideTaggedThreads: Schema.optionalKey<Schema.Boolean>;
     readonly guestSharingEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly linkedEnvironmentsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly threadGroupsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly workflowsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly workflowSkippedRunsKept: Schema.optionalKey<Schema.Int>;
     readonly promptSuggestionsEnabled: Schema.optionalKey<Schema.Boolean>;
+    readonly mcpGatewayEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly backgroundActivityProfile: Schema.optionalKey<Schema.Literals<readonly ["balanced", "performance", "battery-saver"]>>;
     readonly addProjectBaseDirectory: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly ghqCloneLayout: Schema.optionalKey<Schema.Boolean>;
@@ -2617,6 +3948,7 @@ export declare const ClientSettingsPatch: Schema.Struct<{
     readonly inAppNotificationsEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly diffColorScheme: Schema.optionalKey<Schema.Literals<readonly ["red-green", "blue-orange"]>>;
     readonly chatWidth: Schema.optionalKey<Schema.Literals<readonly ["comfortable", "wide", "full"]>>;
+    readonly htmlPreviewWidth: Schema.optionalKey<Schema.Literals<readonly ["chat", "wide", "full"]>>;
     readonly effortDisplay: Schema.optionalKey<Schema.Literals<readonly ["label", "bars"]>>;
     readonly loadBalancingEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly loadBalancingWeights: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Int>>;
@@ -2658,6 +3990,7 @@ export declare const ClientSettingsPatch: Schema.Struct<{
     readonly environmentIdentificationMode: Schema.optionalKey<Schema.Literals<readonly ["artwork", "nightly-artwork", "dev-artwork", "pill", "none"]>>;
     readonly glassOpacity: Schema.optionalKey<Schema.Int>;
     readonly onboardingCompletedAt: Schema.optionalKey<Schema.NullOr<Schema.String>>;
+    readonly githubStarPromptDismissed: Schema.optionalKey<Schema.Boolean>;
     readonly fontSizeInterface: Schema.optionalKey<Schema.Int>;
     readonly fontSizePrompt: Schema.optionalKey<Schema.Int>;
     readonly fontSizeCode: Schema.optionalKey<Schema.Int>;
@@ -2691,6 +4024,8 @@ export declare const ClientSettingsPatch: Schema.Struct<{
     readonly screenReaderWindowTitle: Schema.optionalKey<Schema.Boolean>;
     readonly threadDetailsUsageEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly threadDetailsItems: Schema.optionalKey<Schema.$Record<Schema.String, Schema.Boolean>>;
+    readonly threadDetailsOrder: Schema.optionalKey<Schema.$Array<Schema.String>>;
+    readonly sidebarRowLayout: Schema.optionalKey<Schema.$Record<Schema.String, Schema.$Array<Schema.String>>>;
     readonly sidebarWorkingShelfEnabled: Schema.optionalKey<Schema.Boolean>;
     readonly sidebarProjectGroupingMode: Schema.optionalKey<Schema.Literals<readonly ["repository", "repository_path", "separate"]>>;
     readonly sidebarProjectGroupingOverrides: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Literals<readonly ["repository", "repository_path", "separate"]>>>;
@@ -2706,6 +4041,16 @@ export declare const ClientSettingsPatch: Schema.Struct<{
         readonly label: Schema.String;
     }>]>>>;
     readonly voiceShortcutMode: Schema.optionalKey<Schema.Literals<readonly ["auto", "hold", "toggle"]>>;
+    readonly readAloud: Schema.optionalKey<Schema.Struct<{
+        readonly provider: Schema.decodeTo<Schema.Literals<readonly ["off", "system", "local", "xai", "openrouter", "elevenlabs"]>, Schema.Literals<readonly ["off", "system", "local", "openai", "chatgpt", "xai", "openrouter", "elevenlabs"]>, never, never>;
+        readonly environmentId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+        readonly model: Schema.String;
+        readonly voice: Schema.String;
+        readonly speed: Schema.Number;
+        readonly language: Schema.String;
+        readonly skipCodeBlocks: Schema.Boolean;
+        readonly backgroundPlayback: Schema.withDecodingDefault<Schema.Boolean, never>;
+    }>>;
     readonly speechLanguage: Schema.optionalKey<Schema.String>;
     readonly speechTranslateToEnglish: Schema.optionalKey<Schema.Boolean>;
     readonly speechCustomWords: Schema.optionalKey<Schema.$Array<Schema.Struct<{

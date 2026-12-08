@@ -22,7 +22,7 @@ export declare const PROJECT_TRACKED_FOLDERS_MAX = 128;
  * something on the project's own environment. Git folders get their own history and review.
  */
 export declare const ProjectTrackedFolder: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     /**
      * The server found this repository inside the project folder and keeps the entry in step with
@@ -34,10 +34,10 @@ export type ProjectTrackedFolder = typeof ProjectTrackedFolder.Type;
 /** The folders a caller adds to a project. Which repositories sit inside it is the server's to say. */
 export declare const ProjectAddedFolders: Schema.$Array<Schema.Struct<{
     readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
 }>>;
 export declare const ProjectTrackedFolders: Schema.$Array<Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     /**
      * The server found this repository inside the project folder and keeps the entry in step with
@@ -176,7 +176,13 @@ export declare const Project: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>;
     readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
     readonly autoPull: Schema.optional<Schema.Boolean>;
@@ -193,7 +199,7 @@ export declare const Project: Schema.Struct<{
         readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
     }>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         /**
          * The server found this repository inside the project folder and keeps the entry in step with
@@ -272,7 +278,13 @@ export declare const ProjectSnapshot: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>;
         readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
         readonly autoPull: Schema.optional<Schema.Boolean>;
@@ -289,7 +301,7 @@ export declare const ProjectSnapshot: Schema.Struct<{
             readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
         }>>;
         readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             /**
              * The server found this repository inside the project folder and keeps the entry in step with
@@ -324,7 +336,13 @@ export declare const ProjectCreatePayload: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly scripts: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -340,7 +358,7 @@ export declare const ProjectCreatePayload: Schema.Struct<{
     }>>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     }>>>;
 }>;
 export type ProjectCreatePayload = typeof ProjectCreatePayload.Type;
@@ -361,7 +379,13 @@ export declare const ProjectUpdatePayload: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly autoPull: Schema.optional<Schema.Boolean>;
     readonly projectIcon: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
@@ -392,7 +416,7 @@ export declare const ProjectUpdatePayload: Schema.Struct<{
     }>>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     }>>>;
     readonly pinned: Schema.optional<Schema.Boolean>;
     readonly archived: Schema.optional<Schema.Boolean>;
@@ -416,7 +440,13 @@ export declare const ProjectMutation: Schema.Union<readonly [Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly scripts: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -432,7 +462,7 @@ export declare const ProjectMutation: Schema.Union<readonly [Schema.Struct<{
     }>>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     }>>>;
     readonly type: Schema.Literal<"project.create">;
     readonly commandId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "CommandId">;
@@ -440,9 +470,9 @@ export declare const ProjectMutation: Schema.Union<readonly [Schema.Struct<{
 }>, Schema.Struct<{
     readonly trackFolders: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     }>>>;
-    readonly untrackFolders: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
+    readonly untrackFolders: Schema.optional<Schema.$Array<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>>;
     readonly title: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly workspaceRoot: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly defaultModelSelection: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.Struct<{
@@ -459,7 +489,13 @@ export declare const ProjectMutation: Schema.Union<readonly [Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly autoPull: Schema.optional<Schema.Boolean>;
     readonly projectIcon: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
@@ -490,7 +526,7 @@ export declare const ProjectMutation: Schema.Union<readonly [Schema.Struct<{
     }>>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     }>>>;
     readonly pinned: Schema.optional<Schema.Boolean>;
     readonly archived: Schema.optional<Schema.Boolean>;
@@ -522,14 +558,14 @@ export declare const ProjectSearchEntriesInput: Schema.Struct<{
 }>;
 export type ProjectSearchEntriesInput = typeof ProjectSearchEntriesInput.Type;
 export declare const ProjectEntry: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly kind: Schema.Literals<readonly ["file", "directory"]>;
     readonly ignored: Schema.optional<Schema.Boolean>;
 }>;
 export type ProjectEntry = typeof ProjectEntry.Type;
 export declare const ProjectSearchEntriesResult: Schema.Struct<{
     readonly entries: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly kind: Schema.Literals<readonly ["file", "directory"]>;
         readonly ignored: Schema.optional<Schema.Boolean>;
     }>>;
@@ -551,7 +587,7 @@ export declare const ProjectContentMatchRange: Schema.Struct<{
 }>;
 export type ProjectContentMatchRange = typeof ProjectContentMatchRange.Type;
 export declare const ProjectContentMatch: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly lineNumber: Schema.Int;
     readonly lineContent: Schema.String;
     readonly matchRanges: Schema.$Array<Schema.Struct<{
@@ -562,7 +598,7 @@ export declare const ProjectContentMatch: Schema.Struct<{
 export type ProjectContentMatch = typeof ProjectContentMatch.Type;
 export declare const ProjectSearchContentsResult: Schema.Struct<{
     readonly matches: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly lineNumber: Schema.Int;
         readonly lineContent: Schema.String;
         readonly matchRanges: Schema.$Array<Schema.Struct<{
@@ -576,12 +612,12 @@ export declare const ProjectSearchContentsResult: Schema.Struct<{
 export type ProjectSearchContentsResult = typeof ProjectSearchContentsResult.Type;
 export declare const ProjectListEntriesInput: Schema.Struct<{
     readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly directoryPath: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly directoryPath: Schema.optional<Schema.String>;
 }>;
 export type ProjectListEntriesInput = typeof ProjectListEntriesInput.Type;
 export declare const ProjectListEntriesResult: Schema.Struct<{
     readonly entries: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly kind: Schema.Literals<readonly ["file", "directory"]>;
         readonly ignored: Schema.optional<Schema.Boolean>;
     }>>;
@@ -595,13 +631,13 @@ export declare const ProjectListIgnoredFilesInput: Schema.Struct<{
 }>;
 export type ProjectListIgnoredFilesInput = typeof ProjectListIgnoredFilesInput.Type;
 export declare const ProjectIgnoredFile: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly byteLength: Schema.Int;
 }>;
 export type ProjectIgnoredFile = typeof ProjectIgnoredFile.Type;
 export declare const ProjectListIgnoredFilesResult: Schema.Struct<{
     readonly files: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly byteLength: Schema.Int;
     }>>;
     readonly truncated: Schema.Boolean;
@@ -678,6 +714,7 @@ export declare const ProjectReadFileResult: Schema.Struct<{
     readonly byteLength: Schema.Int;
     readonly truncated: Schema.Boolean;
     readonly exists: Schema.optional<Schema.Boolean>;
+    readonly readOnly: Schema.optional<Schema.Boolean>;
 }>;
 export type ProjectReadFileResult = typeof ProjectReadFileResult.Type;
 export declare const ProjectFileFailure: Schema.Literals<readonly ["workspace_path_outside_root", "resolved_path_outside_root", "path_not_file", "binary_file", "operation_failed"]>;

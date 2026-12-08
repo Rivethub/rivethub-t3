@@ -1,7 +1,8 @@
 import * as Schema from "effect/Schema";
+export declare const FILESYSTEM_METADATA_PATH_MAX_LENGTH = 4096;
 export declare const FILESYSTEM_METADATA_BATCH_LIMIT = 64;
 export declare const FilesystemGetMetadataInput: Schema.Struct<{
-    readonly paths: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly paths: Schema.$Array<Schema.decodeTo<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String, never, never>>;
 }>;
 export type FilesystemGetMetadataInput = typeof FilesystemGetMetadataInput.Type;
 export declare const FilesystemEntryMetadata: Schema.Struct<{
@@ -20,19 +21,19 @@ export declare const FilesystemGetMetadataResult: Schema.Struct<{
 export type FilesystemGetMetadataResult = typeof FilesystemGetMetadataResult.Type;
 export declare const FilesystemBrowseInput: Schema.Struct<{
     readonly partialPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly cwd: Schema.optional<Schema.decodeTo<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String, never, never>>;
 }>;
 export type FilesystemBrowseInput = typeof FilesystemBrowseInput.Type;
 export declare const FilesystemBrowseEntry: Schema.Struct<{
-    readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly fullPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly name: Schema.NonEmptyString;
+    readonly fullPath: Schema.NonEmptyString;
 }>;
 export type FilesystemBrowseEntry = typeof FilesystemBrowseEntry.Type;
 export declare const FilesystemBrowseResult: Schema.Struct<{
-    readonly parentPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly parentPath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly entries: Schema.$Array<Schema.Struct<{
-        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly fullPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly name: Schema.NonEmptyString;
+        readonly fullPath: Schema.NonEmptyString;
     }>>;
 }>;
 export type FilesystemBrowseResult = typeof FilesystemBrowseResult.Type;
@@ -40,9 +41,9 @@ export declare const FilesystemBrowseFailure: Schema.Literals<readonly ["windows
 export type FilesystemBrowseFailure = typeof FilesystemBrowseFailure.Type;
 declare const FilesystemBrowseError_base: Schema.Class<FilesystemBrowseError, Schema.TaggedStruct<"FilesystemBrowseError", {
     readonly partialPath: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
-    readonly cwd: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly cwd: Schema.optional<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
     readonly failure: Schema.optional<Schema.Literals<readonly ["windows_path_unsupported", "current_project_required", "read_directory_failed"]>>;
-    readonly parentPath: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly parentPath: Schema.optional<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
     readonly platform: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     /** Set when the directory does not exist; older clients ignore it. */
     readonly pathMissing: Schema.optional<Schema.Boolean>;

@@ -125,14 +125,20 @@ export declare const EDITORS: readonly [{
     readonly label: "File Manager";
     readonly commands: null;
     readonly launchStyle: "direct-path";
+}, {
+    readonly id: "devin";
+    readonly label: "Devin";
+    readonly commands: readonly ["devin-desktop"];
+    readonly launchStyle: "goto";
 }];
-export declare const EditorId: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager")[]>;
+export declare const EditorId: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
 export type EditorId = typeof EditorId.Type;
 export declare const FileManagerRevealKind: Schema.Literals<readonly ["finder", "file-explorer", "files"]>;
 export type FileManagerRevealKind = typeof FileManagerRevealKind.Type;
 export declare const LaunchEditorInput: Schema.Struct<{
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager")[]>;
+    /** Untrimmed: file names may start or end with spaces. */
+    readonly cwd: Schema.NonEmptyString;
+    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
     /** When present, cwd is an exact path; {} opens it without a position. Omit for diagnostic suffix parsing. */
     readonly position: Schema.optional<Schema.Struct<{
         readonly line: Schema.optional<Schema.Int>;
@@ -170,22 +176,29 @@ export declare class ExternalLauncherUnknownEditorError extends ExternalLauncher
     get message(): string;
 }
 declare const ExternalLauncherUnsupportedEditorError_base: Schema.Class<ExternalLauncherUnsupportedEditorError, Schema.TaggedStruct<"ExternalLauncherUnsupportedEditorError", {
-    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager")[]>;
+    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
 }>, import("effect/Cause").YieldableError>;
 export declare class ExternalLauncherUnsupportedEditorError extends ExternalLauncherUnsupportedEditorError_base {
     get message(): string;
 }
 declare const ExternalLauncherCommandNotFoundError_base: Schema.Class<ExternalLauncherCommandNotFoundError, Schema.TaggedStruct<"ExternalLauncherCommandNotFoundError", {
-    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager")[]>;
+    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
     readonly command: Schema.String;
 }>, import("effect/Cause").YieldableError>;
 export declare class ExternalLauncherCommandNotFoundError extends ExternalLauncherCommandNotFoundError_base {
     get message(): string;
 }
 declare const ExternalLauncherUnsupportedTargetError_base: Schema.Class<ExternalLauncherUnsupportedTargetError, Schema.TaggedStruct<"ExternalLauncherUnsupportedTargetError", {
-    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager")[]>;
+    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
 }>, import("effect/Cause").YieldableError>;
 export declare class ExternalLauncherUnsupportedTargetError extends ExternalLauncherUnsupportedTargetError_base {
+    get message(): string;
+}
+declare const ExternalLauncherRevealTargetMissingError_base: Schema.Class<ExternalLauncherRevealTargetMissingError, Schema.TaggedStruct<"ExternalLauncherRevealTargetMissingError", {
+    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
+    readonly target: Schema.String;
+}>, import("effect/Cause").YieldableError>;
+export declare class ExternalLauncherRevealTargetMissingError extends ExternalLauncherRevealTargetMissingError_base {
     get message(): string;
 }
 declare const ExternalLauncherBrowserSpawnError_base: Schema.Class<ExternalLauncherBrowserSpawnError, Schema.TaggedStruct<"ExternalLauncherBrowserSpawnError", {
@@ -198,7 +211,7 @@ export declare class ExternalLauncherBrowserSpawnError extends ExternalLauncherB
     get message(): string;
 }
 declare const ExternalLauncherEditorSpawnError_base: Schema.Class<ExternalLauncherEditorSpawnError, Schema.TaggedStruct<"ExternalLauncherEditorSpawnError", {
-    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager")[]>;
+    readonly editor: Schema.Literals<("cursor" | "kiro" | "antigravity" | "trae" | "vscode" | "vscode-insiders" | "vscodium" | "zed" | "idea" | "aqua" | "clion" | "datagrip" | "dataspell" | "goland" | "phpstorm" | "pycharm" | "rider" | "rubymine" | "rustrover" | "webstorm" | "file-manager" | "devin")[]>;
     readonly target: Schema.String;
     readonly command: Schema.String;
     readonly args: Schema.$Array<Schema.String>;
@@ -207,6 +220,6 @@ declare const ExternalLauncherEditorSpawnError_base: Schema.Class<ExternalLaunch
 export declare class ExternalLauncherEditorSpawnError extends ExternalLauncherEditorSpawnError_base {
     get message(): string;
 }
-export declare const ExternalLauncherError: Schema.Union<readonly [typeof ExternalLauncherUnknownEditorError, typeof ExternalLauncherUnsupportedEditorError, typeof ExternalLauncherCommandNotFoundError, typeof ExternalLauncherUnsupportedTargetError, typeof ExternalLauncherBrowserSpawnError, typeof ExternalLauncherEditorSpawnError]>;
+export declare const ExternalLauncherError: Schema.Union<readonly [typeof ExternalLauncherUnknownEditorError, typeof ExternalLauncherUnsupportedEditorError, typeof ExternalLauncherCommandNotFoundError, typeof ExternalLauncherUnsupportedTargetError, typeof ExternalLauncherRevealTargetMissingError, typeof ExternalLauncherBrowserSpawnError, typeof ExternalLauncherEditorSpawnError]>;
 export type ExternalLauncherError = typeof ExternalLauncherError.Type;
 export {};

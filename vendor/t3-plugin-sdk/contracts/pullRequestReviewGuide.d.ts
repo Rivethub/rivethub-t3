@@ -5,7 +5,7 @@ export declare const PullRequestReviewGuideAttention: Schema.Struct<{
 }>;
 export type PullRequestReviewGuideAttention = typeof PullRequestReviewGuideAttention.Type;
 export declare const PullRequestReviewGuideExcerpt: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly side: Schema.Literals<readonly ["new", "old"]>;
     readonly start: Schema.Int;
     readonly end: Schema.Int;
@@ -13,7 +13,7 @@ export declare const PullRequestReviewGuideExcerpt: Schema.Struct<{
 }>;
 export type PullRequestReviewGuideExcerpt = typeof PullRequestReviewGuideExcerpt.Type;
 export declare const PullRequestReviewGuideNote: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly line: Schema.Int;
     readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly body: Schema.String;
@@ -27,18 +27,18 @@ export declare const PullRequestReviewGuideStop: Schema.Struct<{
         readonly note: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>>;
     readonly excerpts: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly side: Schema.Literals<readonly ["new", "old"]>;
         readonly start: Schema.Int;
         readonly end: Schema.Int;
         readonly caption: Schema.String;
     }>>;
     readonly files: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly note: Schema.optionalKey<Schema.String>;
     }>>;
     readonly notes: Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly line: Schema.Int;
         readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly body: Schema.String;
@@ -63,7 +63,13 @@ export declare const PullRequestReviewGuide: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>;
     readonly stops: Schema.$Array<Schema.Struct<{
         readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -73,18 +79,18 @@ export declare const PullRequestReviewGuide: Schema.Struct<{
             readonly note: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>;
         readonly excerpts: Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.NonEmptyString;
             readonly side: Schema.Literals<readonly ["new", "old"]>;
             readonly start: Schema.Int;
             readonly end: Schema.Int;
             readonly caption: Schema.String;
         }>>;
         readonly files: Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.NonEmptyString;
             readonly note: Schema.optionalKey<Schema.String>;
         }>>;
         readonly notes: Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.NonEmptyString;
             readonly line: Schema.Int;
             readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly body: Schema.String;
@@ -120,7 +126,13 @@ export declare const PullRequestReviewGuideResult: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>;
         readonly stops: Schema.$Array<Schema.Struct<{
             readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -130,18 +142,18 @@ export declare const PullRequestReviewGuideResult: Schema.Struct<{
                 readonly note: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             }>>;
             readonly excerpts: Schema.$Array<Schema.Struct<{
-                readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly path: Schema.NonEmptyString;
                 readonly side: Schema.Literals<readonly ["new", "old"]>;
                 readonly start: Schema.Int;
                 readonly end: Schema.Int;
                 readonly caption: Schema.String;
             }>>;
             readonly files: Schema.$Array<Schema.Struct<{
-                readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly path: Schema.NonEmptyString;
                 readonly note: Schema.optionalKey<Schema.String>;
             }>>;
             readonly notes: Schema.$Array<Schema.Struct<{
-                readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly path: Schema.NonEmptyString;
                 readonly line: Schema.Int;
                 readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly body: Schema.String;

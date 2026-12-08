@@ -23,6 +23,21 @@ export declare const ProviderApprovalOption: Schema.Struct<{
     readonly warning: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type ProviderApprovalOption = typeof ProviderApprovalOption.Type;
+/**
+ * What an approval to run a repository's push hooks names. Clients show it as the request's
+ * details; the item's `prompt` stays the whole question in one sentence.
+ */
+export declare const ProviderApprovalPushHooks: Schema.Struct<{
+    readonly branch: Schema.String;
+    /** Hook files, relative to the checkout when they are in it. */
+    readonly files: Schema.$Array<Schema.String>;
+    /** Hooks Git's configuration defines. */
+    readonly commands: Schema.$Array<Schema.Struct<{
+        readonly name: Schema.String;
+        readonly command: Schema.String;
+    }>>;
+}>;
+export type ProviderApprovalPushHooks = typeof ProviderApprovalPushHooks.Type;
 export declare const ProviderUserInputAnswers: Schema.$Record<Schema.String, Schema.Unknown>;
 export type ProviderUserInputAnswers = typeof ProviderUserInputAnswers.Type;
 export declare const UserInputAttachments: Schema.$Record<Schema.String, Schema.$Array<Schema.Union<readonly [Schema.Struct<{

@@ -129,7 +129,7 @@ export declare const PullRequestThreadComment: Schema.Struct<{
 export type PullRequestThreadComment = typeof PullRequestThreadComment.Type;
 export declare const PullRequestReviewThread: Schema.Struct<{
     readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly line: Schema.NullOr<Schema.Int>;
     readonly side: Schema.Literals<readonly ["left", "right"]>;
     readonly isResolved: Schema.Boolean;
@@ -249,6 +249,7 @@ export declare const PullRequestCommit: Schema.Struct<{
     readonly committedDate: Schema.String;
     readonly additions: Schema.optional<Schema.Int>;
     readonly deletions: Schema.optional<Schema.Int>;
+    readonly changedFiles: Schema.optional<Schema.Int>;
     readonly authors: Schema.optional<Schema.$Array<Schema.Struct<{
         readonly isBot: Schema.optional<Schema.Boolean>;
         readonly login: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -331,6 +332,8 @@ export declare const PullRequestCapabilities: Schema.Struct<{
     }>>;
     readonly stacks: Schema.optional<Schema.Boolean>;
     readonly stackActions: Schema.optional<Schema.Boolean>;
+    /** Stack actions also arm and cancel auto-merge for a layer and the open layers below it. */
+    readonly stackAutoMerge: Schema.optional<Schema.Boolean>;
     readonly labels: Schema.optional<Schema.Boolean>;
     /** The host searches the repository's users, so composers can complete `@login`. */
     readonly mentions: Schema.optional<Schema.Boolean>;
@@ -374,6 +377,9 @@ export declare const PullRequestStackMembership: Schema.Struct<{
     readonly base: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>;
 export type PullRequestStackMembership = typeof PullRequestStackMembership.Type;
+/** Who can read a pull request on a host that can hide one in a public repository. */
+export declare const PullRequestVisibility: Schema.Literals<readonly ["public", "private"]>;
+export type PullRequestVisibility = typeof PullRequestVisibility.Type;
 export declare const PullRequestListEntry: Schema.Struct<{
     readonly stack: Schema.optional<Schema.Struct<{
         readonly number: Schema.Int;
@@ -415,6 +421,8 @@ export declare const PullRequestListEntry: Schema.Struct<{
     }>>;
     readonly reviewDecision: Schema.optional<Schema.Literals<readonly ["approved", "changes-requested", "review-required"]>>;
     readonly checksState: Schema.optional<Schema.Literals<readonly ["passing", "failing", "pending"]>>;
+    /** Absent where the host has no private pull requests or names no visibility. */
+    readonly visibility: Schema.optional<Schema.Literals<readonly ["public", "private"]>>;
 }>;
 export type PullRequestListEntry = typeof PullRequestListEntry.Type;
 export declare const PullRequestListCursors: Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -456,6 +464,7 @@ export declare const PullRequestListProjectError: Schema.Struct<{
     readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
     readonly projectTitle: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly message: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly reason: Schema.optional<Schema.Literals<readonly ["missing-tool", "unauthenticated", "forbidden", "rate-limited", "not-found", "unreachable", "invalid"]>>;
 }>;
 export type PullRequestListProjectError = typeof PullRequestListProjectError.Type;
 export declare const PullRequestListResult: Schema.Struct<{
@@ -514,11 +523,14 @@ export declare const PullRequestListResult: Schema.Struct<{
         }>>;
         readonly reviewDecision: Schema.optional<Schema.Literals<readonly ["approved", "changes-requested", "review-required"]>>;
         readonly checksState: Schema.optional<Schema.Literals<readonly ["passing", "failing", "pending"]>>;
+        /** Absent where the host has no private pull requests or names no visibility. */
+        readonly visibility: Schema.optional<Schema.Literals<readonly ["public", "private"]>>;
     }>>;
     readonly errors: Schema.$Array<Schema.Struct<{
         readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
         readonly projectTitle: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly message: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly reason: Schema.optional<Schema.Literals<readonly ["missing-tool", "unauthenticated", "forbidden", "rate-limited", "not-found", "unreachable", "invalid"]>>;
     }>>;
     readonly truncated: Schema.Boolean;
     readonly nextCursors: Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -651,6 +663,8 @@ export declare const PullRequestStack: Schema.Struct<{
 export type PullRequestStack = typeof PullRequestStack.Type;
 export declare const PullRequestDiffStat: Schema.Struct<{
     readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+    /** Tells apart same-named repositories one project tracks on several hosts. Absent from older servers. */
+    readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly number: Schema.Int;
     readonly additions: Schema.Int;
@@ -671,6 +685,8 @@ export type PullRequestListStatsInput = typeof PullRequestListStatsInput.Type;
 export declare const PullRequestListStatsResult: Schema.Struct<{
     readonly stats: Schema.$Array<Schema.Struct<{
         readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+        /** Tells apart same-named repositories one project tracks on several hosts. Absent from older servers. */
+        readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly number: Schema.Int;
         readonly additions: Schema.Int;
@@ -801,6 +817,8 @@ export declare const PullRequestDetail: Schema.Struct<{
         }>>;
         readonly stacks: Schema.optional<Schema.Boolean>;
         readonly stackActions: Schema.optional<Schema.Boolean>;
+        /** Stack actions also arm and cancel auto-merge for a layer and the open layers below it. */
+        readonly stackAutoMerge: Schema.optional<Schema.Boolean>;
         readonly labels: Schema.optional<Schema.Boolean>;
         /** The host searches the repository's users, so composers can complete `@login`. */
         readonly mentions: Schema.optional<Schema.Boolean>;
@@ -907,6 +925,8 @@ export declare const PullRequestDetail: Schema.Struct<{
         readonly reason: Schema.NullOr<Schema.String>;
     }>>;
     readonly maintainerCanModify: Schema.optional<Schema.Boolean>;
+    /** Absent where the host has no private pull requests or names no visibility. */
+    readonly visibility: Schema.optional<Schema.Literals<readonly ["public", "private"]>>;
 }>;
 export type PullRequestDetail = typeof PullRequestDetail.Type;
 export declare const PullRequestChecks: Schema.Struct<{
@@ -924,6 +944,7 @@ export declare const PullRequestChecks: Schema.Struct<{
          */
         readonly placeholder: Schema.optional<Schema.Boolean>;
     }>>;
+    readonly workflowApprovalsRequired: Schema.optional<Schema.Int>;
 }>;
 export type PullRequestChecks = typeof PullRequestChecks.Type;
 export declare const PullRequestActivity: Schema.Struct<{
@@ -968,7 +989,7 @@ export declare const PullRequestActivity: Schema.Struct<{
     readonly reviewThreadsTruncated: Schema.optional<Schema.Boolean>;
     readonly reviewThreads: Schema.$Array<Schema.Struct<{
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly line: Schema.NullOr<Schema.Int>;
         readonly side: Schema.Literals<readonly ["left", "right"]>;
         readonly isResolved: Schema.Boolean;
@@ -1042,6 +1063,7 @@ export declare const PullRequestActivity: Schema.Struct<{
         readonly committedDate: Schema.String;
         readonly additions: Schema.optional<Schema.Int>;
         readonly deletions: Schema.optional<Schema.Int>;
+        readonly changedFiles: Schema.optional<Schema.Int>;
         readonly authors: Schema.optional<Schema.$Array<Schema.Struct<{
             readonly isBot: Schema.optional<Schema.Boolean>;
             readonly login: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1101,7 +1123,7 @@ export declare const PullRequestDetailView: Schema.Struct<{
     readonly reviewThreadsTruncated: Schema.optional<Schema.Boolean>;
     readonly reviewThreads: Schema.$Array<Schema.Struct<{
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly line: Schema.NullOr<Schema.Int>;
         readonly side: Schema.Literals<readonly ["left", "right"]>;
         readonly isResolved: Schema.Boolean;
@@ -1175,6 +1197,7 @@ export declare const PullRequestDetailView: Schema.Struct<{
         readonly committedDate: Schema.String;
         readonly additions: Schema.optional<Schema.Int>;
         readonly deletions: Schema.optional<Schema.Int>;
+        readonly changedFiles: Schema.optional<Schema.Int>;
         readonly authors: Schema.optional<Schema.$Array<Schema.Struct<{
             readonly isBot: Schema.optional<Schema.Boolean>;
             readonly login: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1231,6 +1254,8 @@ export declare const PullRequestDetailView: Schema.Struct<{
         }>>;
         readonly stacks: Schema.optional<Schema.Boolean>;
         readonly stackActions: Schema.optional<Schema.Boolean>;
+        /** Stack actions also arm and cancel auto-merge for a layer and the open layers below it. */
+        readonly stackAutoMerge: Schema.optional<Schema.Boolean>;
         readonly labels: Schema.optional<Schema.Boolean>;
         /** The host searches the repository's users, so composers can complete `@login`. */
         readonly mentions: Schema.optional<Schema.Boolean>;
@@ -1325,6 +1350,8 @@ export declare const PullRequestDetailView: Schema.Struct<{
         readonly reason: Schema.NullOr<Schema.String>;
     }>>;
     readonly maintainerCanModify: Schema.optional<Schema.Boolean>;
+    /** Absent where the host has no private pull requests or names no visibility. */
+    readonly visibility: Schema.optional<Schema.Literals<readonly ["public", "private"]>>;
 }>;
 export type PullRequestDetailView = typeof PullRequestDetailView.Type;
 /** GitHub refuses diffs past 300 files, so callers must page large changes. */
@@ -1332,7 +1359,7 @@ export declare const PullRequestDiffInput: Schema.Struct<{
     readonly cursor: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly commit: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     /** Reads one file the paged diff withheld as too large; ignores `cursor`. */
-    readonly path: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly path: Schema.optional<Schema.NonEmptyString>;
     readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
     readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly expectedAccountId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -1342,7 +1369,7 @@ export declare const PullRequestDiffInput: Schema.Struct<{
 }>;
 export type PullRequestDiffInput = typeof PullRequestDiffInput.Type;
 export declare const PullRequestOmittedFileStat: Schema.Struct<{
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.NonEmptyString;
     readonly additions: Schema.Number;
     readonly deletions: Schema.Number;
 }>;
@@ -1353,7 +1380,7 @@ export declare const PullRequestDiffResult: Schema.Struct<{
     readonly truncated: Schema.Boolean;
     readonly nextCursor: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly omittedFileStats: Schema.optional<Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly additions: Schema.Number;
         readonly deletions: Schema.Number;
     }>>>;
@@ -1549,6 +1576,8 @@ export declare const PullRequestReviewCommentDraft: Schema.Struct<{
 }>;
 export type PullRequestReviewCommentDraft = typeof PullRequestReviewCommentDraft.Type;
 export declare const PullRequestSubmitReviewInput: Schema.Struct<{
+    /** Reviews refuse when the head commit is no longer this one. */
+    readonly expectedHeadSha: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly verdict: Schema.Literals<readonly ["comment", "approve", "request-changes"]>;
     readonly body: Schema.String;
     readonly comments: Schema.$Array<Schema.Struct<{
@@ -1693,6 +1722,87 @@ export declare const PullRequestLabelChangeInput: Schema.Struct<{
     readonly number: Schema.Int;
 }>;
 export type PullRequestLabelChangeInput = typeof PullRequestLabelChangeInput.Type;
+export declare const PullRequestRefreshReason: Schema.Literals<readonly ["turn", "turn-pushed", "mutation", "checks-rerun", "invalidate"]>;
+export type PullRequestRefreshReason = typeof PullRequestRefreshReason.Type;
+export declare const PullRequestRefreshRepository: Schema.Struct<{
+    readonly host: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type PullRequestRefreshRepository = typeof PullRequestRefreshRepository.Type;
+export declare const PullRequestRefreshScope: Schema.Struct<{
+    readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+    /** Every workspace project sharing the refreshed repository (including `projectId`). Absent when unknown. */
+    readonly projectIds: Schema.optional<Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>>;
+    /** Repositories covered by this refresh, so cross-project references and sibling checkouts match by repo identity. */
+    readonly repositories: Schema.optional<Schema.$Array<Schema.Struct<{
+        readonly host: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>>;
+    readonly reference: Schema.optional<Schema.Struct<{
+        readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+        readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly expectedAccountId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly allowStale: Schema.optional<Schema.Boolean>;
+        readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly number: Schema.Int;
+    }>>;
+}>;
+export type PullRequestRefreshScope = typeof PullRequestRefreshScope.Type;
+export declare const PullRequestRefreshEvent: Schema.Struct<{
+    readonly revision: Schema.Int;
+    /** Unique per server `PullRequestService` instance so clients detect restarts across reconnects. */
+    readonly streamId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly scope: Schema.optional<Schema.Struct<{
+        readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+        /** Every workspace project sharing the refreshed repository (including `projectId`). Absent when unknown. */
+        readonly projectIds: Schema.optional<Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>>;
+        /** Repositories covered by this refresh, so cross-project references and sibling checkouts match by repo identity. */
+        readonly repositories: Schema.optional<Schema.$Array<Schema.Struct<{
+            readonly host: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>>;
+        readonly reference: Schema.optional<Schema.Struct<{
+            readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+            readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly expectedAccountId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly allowStale: Schema.optional<Schema.Boolean>;
+            readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly number: Schema.Int;
+        }>>;
+    }>>;
+    readonly reason: Schema.optional<Schema.Literals<readonly ["turn", "turn-pushed", "mutation", "checks-rerun", "invalidate"]>>;
+}>;
+export type PullRequestRefreshEvent = typeof PullRequestRefreshEvent.Type;
+/** Legacy subscribers decode bare revision integers; scoped subscribers decode full refresh events. */
+export declare const PullRequestRefreshSignal: Schema.Union<readonly [Schema.Int, Schema.Struct<{
+    readonly revision: Schema.Int;
+    /** Unique per server `PullRequestService` instance so clients detect restarts across reconnects. */
+    readonly streamId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly scope: Schema.optional<Schema.Struct<{
+        readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+        /** Every workspace project sharing the refreshed repository (including `projectId`). Absent when unknown. */
+        readonly projectIds: Schema.optional<Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>>;
+        /** Repositories covered by this refresh, so cross-project references and sibling checkouts match by repo identity. */
+        readonly repositories: Schema.optional<Schema.$Array<Schema.Struct<{
+            readonly host: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>>;
+        readonly reference: Schema.optional<Schema.Struct<{
+            readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+            readonly host: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly expectedAccountId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly allowStale: Schema.optional<Schema.Boolean>;
+            readonly repository: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly number: Schema.Int;
+        }>>;
+    }>>;
+    readonly reason: Schema.optional<Schema.Literals<readonly ["turn", "turn-pushed", "mutation", "checks-rerun", "invalidate"]>>;
+}>]>;
+export type PullRequestRefreshSignal = typeof PullRequestRefreshSignal.Type;
+export declare const PullRequestSubscribeRefreshesInput: Schema.Struct<{
+    readonly scoped: Schema.optional<Schema.Boolean>;
+}>;
+export type PullRequestSubscribeRefreshesInput = typeof PullRequestSubscribeRefreshesInput.Type;
 /**
  * The names keep their `cli-` prefix for wire compatibility; for a host read with a credential
  * rather than a tool they mean "no credential" and "a refused credential".
@@ -1765,11 +1875,14 @@ declare const PullRequestUnavailableError_base: Schema.Class<PullRequestUnavaila
             }>>;
             readonly reviewDecision: Schema.optional<Schema.Literals<readonly ["approved", "changes-requested", "review-required"]>>;
             readonly checksState: Schema.optional<Schema.Literals<readonly ["passing", "failing", "pending"]>>;
+            /** Absent where the host has no private pull requests or names no visibility. */
+            readonly visibility: Schema.optional<Schema.Literals<readonly ["public", "private"]>>;
         }>>;
         readonly errors: Schema.$Array<Schema.Struct<{
             readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
             readonly projectTitle: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly message: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly reason: Schema.optional<Schema.Literals<readonly ["missing-tool", "unauthenticated", "forbidden", "rate-limited", "not-found", "unreachable", "invalid"]>>;
         }>>;
         readonly truncated: Schema.Boolean;
         readonly nextCursors: Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -1852,11 +1965,14 @@ declare const PullRequestOperationError_base: Schema.Class<PullRequestOperationE
             }>>;
             readonly reviewDecision: Schema.optional<Schema.Literals<readonly ["approved", "changes-requested", "review-required"]>>;
             readonly checksState: Schema.optional<Schema.Literals<readonly ["passing", "failing", "pending"]>>;
+            /** Absent where the host has no private pull requests or names no visibility. */
+            readonly visibility: Schema.optional<Schema.Literals<readonly ["public", "private"]>>;
         }>>;
         readonly errors: Schema.$Array<Schema.Struct<{
             readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
             readonly projectTitle: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly message: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly reason: Schema.optional<Schema.Literals<readonly ["missing-tool", "unauthenticated", "forbidden", "rate-limited", "not-found", "unreachable", "invalid"]>>;
         }>>;
         readonly truncated: Schema.Boolean;
         readonly nextCursors: Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.decodeTo<Schema.String, Schema.String, never, never>>;

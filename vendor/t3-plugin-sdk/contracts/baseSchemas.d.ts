@@ -1,6 +1,14 @@
 import * as Schema from "effect/Schema";
 export declare const TrimmedString: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+export declare const isNonBlank: import("effect/SchemaAST").Filter<string>;
 export declare const TrimmedNonEmptyString: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+export declare const NonBlankString: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
+export declare function trimUnescapedCliArgEdges(launchArgs: string): string;
+/** A CLI argument string trimmed at its edges, keeping a trailing escaped space. */
+export declare const CliArgsString: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+export declare function trimAsciiWhitespace(value: string): string;
+/** A branch, ref or remote name. Unlike `TrimmedNonEmptyString`, it keeps Unicode whitespace. */
+export declare const GitRefName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 export declare const NonNegativeInt: Schema.Int;
 export declare const PositiveInt: Schema.Int;
 export declare const PortSchema: Schema.Int;
@@ -8,7 +16,7 @@ export declare const DpopFailureReason: Schema.Literals<readonly ["time_window",
 export type DpopFailureReason = typeof DpopFailureReason.Type;
 export declare const IsoDateTime: Schema.String;
 export type IsoDateTime = typeof IsoDateTime.Type;
-export declare const ForwardCompatibleOptional: <Value extends Schema.Top>(value: Value) => Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Value>, Schema.Unknown, never, never>>;
+export declare const ForwardCompatibleOptional: <Value extends Schema.Top>(value: Value) => Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Value>>, Schema.optionalKey<Schema.Unknown>, never, never>;
 export declare const ForwardCompatibleNullable: <Value extends Schema.Top>(value: Value) => Schema.decodeTo<Schema.NullOr<Value>, Schema.Unknown, never, never>;
 /** Missing or unknown values decode to null; null encodes as absent for older clients requiring a literal. */
 export declare const OmittedWhenNull: <Value extends Schema.Top>(value: Value) => Schema.decodeTo<Schema.NullOr<Value>, Schema.optionalKey<Schema.Unknown>, never, never>;

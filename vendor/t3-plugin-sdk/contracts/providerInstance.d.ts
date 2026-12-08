@@ -48,6 +48,9 @@ export type ProviderInstanceEnvironment = typeof ProviderInstanceEnvironment.Typ
 export type ResolvedProviderInstanceEnvironment = ReadonlyArray<Omit<ProviderInstanceEnvironmentVariable, "value"> & {
     readonly value: string;
 }>;
+/** Whether T3 may read this provider's local usage files and sign-in. Unset means not asked yet. */
+export declare const ProviderUsageAccess: Schema.Literals<readonly ["allowed", "denied"]>;
+export type ProviderUsageAccess = typeof ProviderUsageAccess.Type;
 /** Drivers decode their own config; unknown-driver envelopes round-trip verbatim across versions. */
 export declare const ProviderInstanceConfig: Schema.Struct<{
     readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
@@ -72,9 +75,12 @@ export declare const ProviderInstanceConfig: Schema.Struct<{
         }>>;
     }>, never, never>>>;
     readonly enabled: Schema.optionalKey<Schema.Boolean>;
+    readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
     readonly config: Schema.optionalKey<Schema.Unknown>;
 }>;
 export type ProviderInstanceConfig = typeof ProviderInstanceConfig.Type;
+/** The user's answer recorded on an instance; a default instance with no entry gets one. */
+export declare const withProviderUsageAccess: (instance: ProviderInstanceConfig | undefined, driver: ProviderDriverKind, usageAccess: ProviderUsageAccess) => ProviderInstanceConfig;
 export declare const ProviderInstanceMutation: Schema.Union<readonly [Schema.Struct<{
     readonly operation: Schema.Literal<"create">;
     readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
@@ -101,6 +107,7 @@ export declare const ProviderInstanceMutation: Schema.Union<readonly [Schema.Str
             }>>;
         }>, never, never>>>;
         readonly enabled: Schema.optionalKey<Schema.Boolean>;
+        readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
         readonly config: Schema.optionalKey<Schema.Unknown>;
     }>;
 }>, Schema.Struct<{
@@ -129,6 +136,7 @@ export declare const ProviderInstanceMutation: Schema.Union<readonly [Schema.Str
             }>>;
         }>, never, never>>>;
         readonly enabled: Schema.optionalKey<Schema.Boolean>;
+        readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
         readonly config: Schema.optionalKey<Schema.Unknown>;
     }>;
 }>, Schema.Struct<{
@@ -159,6 +167,7 @@ export declare const ProviderInstanceConfigMap: Schema.$Record<Schema.brand<Sche
         }>>;
     }>, never, never>>>;
     readonly enabled: Schema.optionalKey<Schema.Boolean>;
+    readonly usageAccess: Schema.optionalKey<Schema.Literals<readonly ["allowed", "denied"]>>;
     readonly config: Schema.optionalKey<Schema.Unknown>;
 }>>;
 export type ProviderInstanceConfigMap = typeof ProviderInstanceConfigMap.Type;

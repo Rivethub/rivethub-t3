@@ -2,6 +2,14 @@ import { Schema } from "effect";
 export declare const PREVIEW_URL_MAX_LENGTH = 2048;
 export declare const CONFIGURED_LOCAL_SERVER_URLS_MAX_ITEMS = 32;
 export declare const ConfiguredLocalServerUrls: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+export declare const PREVIEW_TITLE_MAX_LENGTH = 512;
+export declare const truncatePreviewTitle: (title: string) => string;
+export declare const HtmlPreviewColor: Schema.String;
+export declare const HtmlPreviewTheme: Schema.Struct<{
+    readonly appearance: Schema.Literals<readonly ["dark", "light"]>;
+    readonly colors: Schema.$Record<Schema.String, Schema.String>;
+}>;
+export type HtmlPreviewTheme = typeof HtmlPreviewTheme.Type;
 export declare const PreviewTabId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 export type PreviewTabId = typeof PreviewTabId.Type;
 export declare const PREVIEW_VIEWPORT_MIN_DIMENSION = 240;
@@ -62,13 +70,15 @@ export declare const PreviewNavStatus: Schema.Union<readonly [Schema.TaggedStruc
 export type PreviewNavStatus = typeof PreviewNavStatus.Type;
 export declare const PreviewRuntime: Schema.Literals<readonly ["desktop", "server"]>;
 export type PreviewRuntime = typeof PreviewRuntime.Type;
-/** JSON reason for preview stream close code 4503; must fit the 123-byte close-reason limit. */
+/** Sent as a `hostSetup` message, then as the JSON reason for close code 4503 (shortened to fit 123 bytes). */
 export declare const PreviewStreamHostSetup: Schema.Struct<{
     readonly need: Schema.Literals<readonly ["sandbox", "libraries"]>;
     readonly command: Schema.String;
 }>;
 export type PreviewStreamHostSetup = typeof PreviewStreamHostSetup.Type;
 export declare const PREVIEW_STREAM_HOST_SETUP_CLOSE_CODE = 4503;
+/** The server's browser cannot start (not installed, still installing, unsupported). Preceded by an `unavailable` message with its reason. */
+export declare const PREVIEW_STREAM_UNAVAILABLE_CLOSE_CODE = 4500;
 export declare const PreviewSessionSnapshot: Schema.Struct<{
     readonly threadId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly tabId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -113,6 +123,8 @@ export declare const PreviewSessionSnapshot: Schema.Struct<{
         readonly id: Schema.String;
         readonly force: Schema.Boolean;
     }>>;
+    /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
+    readonly openerTabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly updatedAt: Schema.String;
 }>;
 export type PreviewSessionSnapshot = typeof PreviewSessionSnapshot.Type;
@@ -257,6 +269,8 @@ export declare const PreviewListResult: Schema.Struct<{
             readonly id: Schema.String;
             readonly force: Schema.Boolean;
         }>>;
+        /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
+        readonly openerTabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly updatedAt: Schema.String;
     }>>;
     /** Identifies the current server process so revision resets are safe. */
@@ -310,6 +324,8 @@ export declare const PreviewEvent: Schema.Union<readonly [Schema.Struct<{
             readonly id: Schema.String;
             readonly force: Schema.Boolean;
         }>>;
+        /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
+        readonly openerTabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly updatedAt: Schema.String;
     }>;
     readonly threadId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -364,6 +380,8 @@ export declare const PreviewEvent: Schema.Union<readonly [Schema.Struct<{
             readonly id: Schema.String;
             readonly force: Schema.Boolean;
         }>>;
+        /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
+        readonly openerTabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly updatedAt: Schema.String;
     }>;
     readonly threadId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -418,6 +436,8 @@ export declare const PreviewEvent: Schema.Union<readonly [Schema.Struct<{
             readonly id: Schema.String;
             readonly force: Schema.Boolean;
         }>>;
+        /** The tab whose page opened this one as a popup; clients return to it when the popup closes. */
+        readonly openerTabId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly updatedAt: Schema.String;
     }>;
     readonly request: Schema.optional<Schema.Struct<{
@@ -440,6 +460,8 @@ export declare const PreviewEvent: Schema.Union<readonly [Schema.Struct<{
         readonly id: Schema.String;
         readonly fileName: Schema.String;
     }>>;
+    readonly canGoBack: Schema.optional<Schema.Boolean>;
+    readonly canGoForward: Schema.optional<Schema.Boolean>;
     readonly threadId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly tabId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly createdAt: Schema.String;

@@ -23,6 +23,7 @@ export declare const AssetResource: Schema.Union<readonly [Schema.TaggedStruct<"
 }>, Schema.TaggedStruct<"draft-workspace-file", {
     readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
 }>, Schema.TaggedStruct<"attachment", {
     readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -30,6 +31,7 @@ export declare const AssetResource: Schema.Union<readonly [Schema.TaggedStruct<"
     /** Defaults to download; viewers may request inline after checking the type is safe. */
     readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
     readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+    readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
 }>, Schema.TaggedStruct<"tool-output-image", {
     readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
     readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -65,6 +67,7 @@ export declare const AssetCreateUrlInput: Schema.Struct<{
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -72,6 +75,7 @@ export declare const AssetCreateUrlInput: Schema.Struct<{
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -111,6 +115,7 @@ export declare const AssetCreateUrlResult: Schema.Struct<{
     }>>;
     /** Changes only when the file's contents or identity change, unlike `relativeUrl`, which is re-signed on every mint. */
     readonly fileRevision: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly mcpAppDocumentProof: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type AssetCreateUrlResult = typeof AssetCreateUrlResult.Type;
 export declare const ATTACHMENT_UPLOAD_URL_TTL_MS: number;
@@ -154,6 +159,7 @@ declare const AssetWorkspaceContextNotFoundError_base: Schema.Class<AssetWorkspa
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -161,6 +167,7 @@ declare const AssetWorkspaceContextNotFoundError_base: Schema.Class<AssetWorkspa
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -199,6 +206,7 @@ declare const AssetWorkspaceContextResolutionError_base: Schema.Class<AssetWorks
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -206,6 +214,7 @@ declare const AssetWorkspaceContextResolutionError_base: Schema.Class<AssetWorks
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -245,6 +254,7 @@ declare const AssetWorkspaceRootNormalizationError_base: Schema.Class<AssetWorks
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -252,6 +262,7 @@ declare const AssetWorkspaceRootNormalizationError_base: Schema.Class<AssetWorks
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -291,6 +302,7 @@ declare const AssetWorkspacePathValidationError_base: Schema.Class<AssetWorkspac
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -298,6 +310,7 @@ declare const AssetWorkspacePathValidationError_base: Schema.Class<AssetWorkspac
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -337,6 +350,7 @@ declare const AssetPreviewTypeValidationError_base: Schema.Class<AssetPreviewTyp
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -344,6 +358,7 @@ declare const AssetPreviewTypeValidationError_base: Schema.Class<AssetPreviewTyp
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -382,6 +397,7 @@ declare const AssetWorkspaceAssetInspectionError_base: Schema.Class<AssetWorkspa
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -389,6 +405,7 @@ declare const AssetWorkspaceAssetInspectionError_base: Schema.Class<AssetWorkspa
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -428,6 +445,7 @@ declare const AssetWorkspaceAssetNotFoundError_base: Schema.Class<AssetWorkspace
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -435,6 +453,7 @@ declare const AssetWorkspaceAssetNotFoundError_base: Schema.Class<AssetWorkspace
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -474,6 +493,7 @@ declare const AssetWorkspaceResolutionError_base: Schema.Class<AssetWorkspaceRes
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -481,6 +501,7 @@ declare const AssetWorkspaceResolutionError_base: Schema.Class<AssetWorkspaceRes
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -520,6 +541,7 @@ declare const AssetAttachmentNotFoundError_base: Schema.Class<AssetAttachmentNot
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -527,6 +549,7 @@ declare const AssetAttachmentNotFoundError_base: Schema.Class<AssetAttachmentNot
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -565,6 +588,7 @@ declare const AssetProjectFaviconResolutionError_base: Schema.Class<AssetProject
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -572,6 +596,7 @@ declare const AssetProjectFaviconResolutionError_base: Schema.Class<AssetProject
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -611,6 +636,7 @@ declare const AssetProjectFaviconInspectionError_base: Schema.Class<AssetProject
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -618,6 +644,7 @@ declare const AssetProjectFaviconInspectionError_base: Schema.Class<AssetProject
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -657,6 +684,7 @@ declare const AssetProjectFaviconNotFoundError_base: Schema.Class<AssetProjectFa
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -664,6 +692,7 @@ declare const AssetProjectFaviconNotFoundError_base: Schema.Class<AssetProjectFa
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
@@ -702,6 +731,7 @@ declare const AssetSigningKeyLoadError_base: Schema.Class<AssetSigningKeyLoadErr
     }>, Schema.TaggedStruct<"draft-workspace-file", {
         readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly disposition: Schema.optionalKey<Schema.Literal<"attachment">>;
     }>, Schema.TaggedStruct<"attachment", {
         readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly fileName: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -709,6 +739,7 @@ declare const AssetSigningKeyLoadError_base: Schema.Class<AssetSigningKeyLoadErr
         /** Defaults to download; viewers may request inline after checking the type is safe. */
         readonly disposition: Schema.optionalKey<Schema.Literals<readonly ["inline", "attachment"]>>;
         readonly renderIntent: Schema.optionalKey<Schema.Literal<"mcp-app">>;
+        readonly mcpAppDocumentId: Schema.optionalKey<Schema.String>;
     }>, Schema.TaggedStruct<"tool-output-image", {
         readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
         readonly itemId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;

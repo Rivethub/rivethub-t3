@@ -43,6 +43,7 @@ export declare const WorktreeSetupSnapshot: Schema.Struct<{
     }>>;
     readonly error: Schema.NullOr<Schema.String>;
     readonly sequence: Schema.Int;
+    readonly attemptId: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type WorktreeSetupSnapshot = typeof WorktreeSetupSnapshot.Type;
 export declare const WorktreeSetupSubscribeInput: Schema.Struct<{
@@ -73,6 +74,7 @@ export declare const WorktreeSetupStreamEvent: Schema.NullOr<Schema.Struct<{
     }>>;
     readonly error: Schema.NullOr<Schema.String>;
     readonly sequence: Schema.Int;
+    readonly attemptId: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>>;
 export type WorktreeSetupStreamEvent = typeof WorktreeSetupStreamEvent.Type;
 export declare const WorktreeSetupCancelInput: Schema.Struct<{

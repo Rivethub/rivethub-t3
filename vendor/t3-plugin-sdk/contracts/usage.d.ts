@@ -32,7 +32,7 @@ export declare const UsageBucket: Schema.Struct<{
     readonly hourStart: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
     readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly sourcePath: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly sourcePath: Schema.optional<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
     readonly totals: Schema.Struct<{
         readonly uncachedInputTokens: Schema.Int;
         readonly cachedInputTokens: Schema.Int;
@@ -62,7 +62,7 @@ export type UsageBucket = typeof UsageBucket.Type;
 export declare const UsageSourceFingerprint: Schema.Struct<{
     readonly hostId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
-    readonly resolvedHomePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly resolvedHomePath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     /** Transcript directory device:inode distinguishes machines sharing a hostname and home path. */
     readonly volumeId: Schema.String;
     /**
@@ -80,7 +80,7 @@ export declare const UsageSource: Schema.Struct<{
     readonly fingerprint: Schema.Struct<{
         readonly hostId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
-        readonly resolvedHomePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly resolvedHomePath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         /** Transcript directory device:inode distinguishes machines sharing a hostname and home path. */
         readonly volumeId: Schema.String;
         /**
@@ -143,6 +143,8 @@ export declare const UsageSummaryInput: Schema.Struct<{
     readonly awaitRefresh: Schema.optional<Schema.Boolean>;
     /** Accept an immediate answer from the last scan; its sources are marked refreshing. */
     readonly provisional: Schema.optional<Schema.Boolean>;
+    /** Reuse a completed scan covering this window when it finished within this many milliseconds. */
+    readonly maxStaleMs: Schema.optional<Schema.Int>;
     readonly modelFilter: Schema.optional<Schema.Struct<{
         readonly include: Schema.optional<Schema.$Array<Schema.Struct<{
             readonly provider: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -153,8 +155,19 @@ export declare const UsageSummaryInput: Schema.Struct<{
             readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>>;
     }>>;
+    /** Revision from a previous summary; when matched, the server omits `buckets` and sets `notModified`. */
+    readonly ifRevision: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type UsageSummaryInput = typeof UsageSummaryInput.Type;
+/** An enabled provider whose usage files T3 has not been allowed to read yet. Nothing was read. */
+export declare const UsageAccessRequest: Schema.Struct<{
+    readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+    readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+    readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
+    /** Folders a grant would let T3 read; empty when finding them would itself read the provider. */
+    readonly paths: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>;
+export type UsageAccessRequest = typeof UsageAccessRequest.Type;
 export declare const UsageSummary: Schema.Struct<{
     readonly contractVersion: Schema.Number;
     readonly readAt: Schema.String;
@@ -166,7 +179,7 @@ export declare const UsageSummary: Schema.Struct<{
         readonly hourStart: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
         readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly sourcePath: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly sourcePath: Schema.optional<Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>>;
         readonly totals: Schema.Struct<{
             readonly uncachedInputTokens: Schema.Int;
             readonly cachedInputTokens: Schema.Int;
@@ -196,7 +209,7 @@ export declare const UsageSummary: Schema.Struct<{
         readonly fingerprint: Schema.Struct<{
             readonly hostId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
-            readonly resolvedHomePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly resolvedHomePath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             /** Transcript directory device:inode distinguishes machines sharing a hostname and home path. */
             readonly volumeId: Schema.String;
             /**
@@ -235,6 +248,18 @@ export declare const UsageSummary: Schema.Struct<{
             readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>>;
     }>>;
+    /** Absent from servers that read every provider without asking. */
+    readonly accessRequests: Schema.optional<ForwardCompatibleArray<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+        readonly provider: Schema.Literals<readonly ["claude", "codex", "grok", "cursor", "opencode", "antigravity", "pi", "muse"]>;
+        /** Folders a grant would let T3 read; empty when finding them would itself read the provider. */
+        readonly paths: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    }>>>;
+    /** Content digest of this summary's bucket payload for conditional `ifRevision` re-reads. */
+    readonly revision: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    /** True when `ifRevision` matched `revision`; `buckets` is empty and the caller reuses cached buckets. */
+    readonly notModified: Schema.optional<Schema.Literal<true>>;
 }>;
 export type UsageSummary = typeof UsageSummary.Type;
 declare const UsageReadError_base: Schema.Class<UsageReadError, Schema.TaggedStruct<"UsageReadError", {

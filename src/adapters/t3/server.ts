@@ -6,6 +6,7 @@ import { RhBridge } from "../../core/rh/bridge";
 import { RhClient } from "../../core/rh/client";
 import { NodeLifecycle, record, string } from "../../core/rh/nodeLifecycle";
 import { ShareClient } from "../../core/rh/shareClient";
+import { createTodayProxy } from "../../core/rh/todayProxy";
 import { UpkeepClient } from "../../core/rh/upkeepClient";
 import * as Rpc from "../../core/rpc/contract";
 import { redactSensitiveText, RhRpcError } from "../../core/rpc/errors";
@@ -117,6 +118,7 @@ export function createServerPluginHandlers(host: ServerPluginHost, options: Hand
   const client = new RhClient(bridge);
   const share = new ShareClient(bridge, (id) => client.shareConversationId(id), () => lifecycle.hasSigningKey());
   const upkeep = new UpkeepClient(bridge);
+  const proxy = createTodayProxy(bridge);
   const resolver = sessionPort(host, client);
   host.onDispose(() => {
     share.dispose();
@@ -238,6 +240,8 @@ export function createServerPluginHandlers(host: ServerPluginHost, options: Hand
     [method.confirmAction]: command(owner, Rpc.ConfirmActionInputSchema, ({ challengeId, approved }, caller) =>
       bridge.confirmAction(challengeId, approved, caller)),
     [method.resolveSession]: command(owner, Rpc.ResolveSessionInputSchema, (input) => resolveSession(input, resolver)),
+    [method.rhRequest]: command(owner, Rpc.RhRequestInputSchema, proxy),
+    [method.rhRelogin]: command(owner, empty, () => bridge.forceRelogin().then(() => ({ ok: true as const }))),
   };
 }
 

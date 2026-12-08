@@ -3,6 +3,9 @@ import { type AuthEnvironmentScope } from "./auth.ts";
 export declare const CLIENT_GUARDED_RPC_SCOPES: {
     readonly "provider.auth.removeMethod": "providers:manage";
     readonly "provider.mcpSignIn.start": "providers:manage";
+    readonly "mcpGateway.signIn.start": "providers:manage";
+    readonly "mcpGateway.signIn.complete": "providers:manage";
+    readonly "mcpGateway.signOut": "providers:manage";
     readonly "provider.mcpSignIn.complete": "providers:manage";
     readonly "preview.close": "preview:operate";
     readonly "preview.stopLocalServer": "terminal:operate";
@@ -32,6 +35,7 @@ export declare const CLIENT_GUARDED_RPC_SCOPES: {
     readonly "issueTrackers.bindProject": "settings:write";
     readonly "pullRequests.generateReviewGuide": "orchestration:operate";
     readonly "projects.createFromThread": "orchestration:operate";
+    readonly "threads.moveWorkspace": "orchestration:operate";
     readonly "sourceControl.cloneRepository": "source-control:write";
     readonly "sourceControl.publishRepository": "source-control:write";
     readonly "sourceControl.star": "source-control:write";
@@ -47,6 +51,7 @@ export declare const CLIENT_GUARDED_RPC_SCOPES: {
     readonly "vcs.createWorktree": "source-control:write";
     readonly "vcs.removeWorktree": "source-control:write";
     readonly "workspace.addTaskFolderRepository": "source-control:write";
+    readonly "workspace.approveLayoutCommands": "terminal:operate";
     readonly "vcs.createRef": "source-control:write";
     readonly "vcs.switchRef": "source-control:write";
     readonly "vcs.init": "source-control:write";
@@ -60,6 +65,11 @@ export declare const CLIENT_GUARDED_RPC_SCOPES: {
     readonly "scheduledTasks.runNow": "orchestration:operate";
     readonly "scheduledTasks.rotateWebhookToken": "orchestration:operate";
     readonly "orchestration.stopWorkflow": "orchestration:operate";
+    readonly "workflows.answer": "orchestration:operate";
+    readonly "workflows.resume": "orchestration:operate";
+    readonly "workflows.cancel": "orchestration:operate";
+    readonly "workflows.saveDefinition": "terminal:operate";
+    readonly "workflows.deleteDefinition": "terminal:operate";
     readonly "orchestration.forceStopThread": "orchestration:operate";
     readonly "guestShare.create": "access:write";
     readonly "peerLinks.link": "access:write";
@@ -67,6 +77,10 @@ export declare const CLIENT_GUARDED_RPC_SCOPES: {
     readonly "peerLinks.answerRequest": "access:write";
     readonly "peerLinks.pairClient": "access:write";
     readonly "peerLinks.pairLink": "access:write";
+    readonly "threadHandoff.start": "orchestration:operate";
+    readonly "threadHandoff.cancel": "orchestration:operate";
+    readonly "threadHandoff.adopt": "orchestration:operate";
+    readonly "agentFeedback.answerRequest": "orchestration:operate";
 };
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 export declare function clientRpcRequiredScopes(method: string, input: unknown): readonly AuthEnvironmentScope[];

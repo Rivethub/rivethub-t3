@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+# The T3 web host has no react-dom. Keep it out of node_modules so nothing can bundle it.
+autoInstallPeers: false

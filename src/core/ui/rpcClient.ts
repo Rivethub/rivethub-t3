@@ -27,6 +27,9 @@ import type {
   ReviewQueueResponse,
   ReviewResolveInput,
   RH_RPC_METHODS,
+  RhReloginResponse,
+  RhRequestInput,
+  RhRequestResponse,
   SearchInput,
   SearchResponse,
   SessionDetailResponse,
@@ -61,7 +64,6 @@ import type {
   UpkeepStatusResponse,
 } from "../rpc/contract.ts";
 import { parseRhRpcError, RhRpcError, type RhRpcErrorPayload } from "../rpc/errors.ts";
-import type { ShareRpcBridge } from "./share/types.ts";
 
 type Empty = Record<string, never>;
 
@@ -118,6 +120,8 @@ interface RpcMethodTypes {
   "t3.prepareAction": [PrepareActionInput, PrepareActionResult];
   "t3.confirmAction": [ConfirmActionInput, ConfirmActionResult];
   "t3.resolveSession": [ResolveSessionInput, ResolveSessionResult];
+  "rh.request": [RhRequestInput, RhRequestResponse];
+  "rh.relogin": [Empty, RhReloginResponse];
 }
 
 /** Type-only import: a value import would bundle every Effect schema into the web entry. */
@@ -324,34 +328,6 @@ export function useRpcQuery<M extends CachedRpcMethod>(
   return { ...snapshot, refetch };
 }
 
-/** Component-local read for share data, which must not enter the cache. */
-export function useUncachedRpc<M extends "share.servers" | "share.keys">(
-  rpc: RhRpcClient,
-  method: M,
-): RpcQuery<RpcOutput<M>> {
-  const [snapshot, setSnapshot] = useState<QuerySnapshot<RpcOutput<M>>>(PENDING);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    let current = true;
-    setSnapshot((previous) => ({ ...previous, loading: true }));
-    rpc.call(method, {} as RpcInput<M>).then(
-      (data) => current && setSnapshot({ data, error: null, loading: false }),
-      (error) =>
-        current &&
-        setSnapshot((previous) => ({
-          data: previous.data,
-          error: parseRhRpcError(error),
-          loading: false,
-        })),
-    );
-    return () => {
-      current = false;
-    };
-  }, [rpc, method, revision]);
-  const refetch = useCallback(() => setRevision((value) => value + 1), []);
-  return { ...snapshot, refetch };
-}
-
 export interface ActionRunner {
   /** Label of the running action, or null. */
   readonly busy: string | null;
@@ -532,43 +508,6 @@ function StepUpDialog({ challenge }: { readonly challenge: OpenChallenge }) {
   );
 }
 
-/**
- * The share overlays show the challenge in their own confirm step, so `prepareAction` and
- * `confirmAction` pass straight through. A second dialog here would ask the user twice.
- */
-export function createShareRpcBridge(
-  rpc: RhRpcClient,
-  options: { readonly openSession?: (sessionId: string) => void } = {},
-): ShareRpcBridge {
-  return {
-    shareStatus: () => rpc.call("share.status", {}),
-    shareSpaces: (input) => rpc.call("share.spaces", input ?? {}),
-    shareSpaceDetail: (input) => rpc.call("share.spaceDetail", input),
-    shareServers: () => rpc.call("share.servers", {}),
-    shareServerAdd: (input) => rpc.call("share.serverAdd", input),
-    shareSendPlan: (input) => rpc.call("share.sendPlan", input),
-    shareSendScan: (input) => rpc.call("share.sendScan", input),
-    shareSendConfirm: (input) => rpc.call("share.sendConfirm", input),
-    shareReceiveInspect: (input) => rpc.call("share.receiveInspect", input),
-    shareReceiveImport: async (input) => {
-      const result = await rpc.call("share.receiveImport", input);
-      rpc.invalidate("memory.");
-      return result;
-    },
-    prepareAction: (input) => rpc.call("t3.prepareAction", input),
-    confirmAction: (input) => rpc.call("t3.confirmAction", input),
-    listSelectableSessions: async (query) => {
-      const text = query?.trim();
-      const page = await rpc.call("memory.sessions", {
-        ...(text ? { query: text } : {}),
-        limit: 50,
-      });
-      return page.sessions;
-    },
-    ...(options.openSession ? { openSession: options.openSession } : {}),
-  };
-}
-
 export type MemoryTab = "today" | "search" | "library" | "shared" | "settings";
 export type LibrarySection = "sessions" | "topics" | "entities";
 
@@ -614,12 +553,12 @@ export interface ResumableSession {
   readonly title?: string | null;
 }
 
-/** Opens the session's T3 thread, or a draft with its context. Rejects when neither opens. */
+/** Opens the session's T3 thread, or a draft with its context, and says which. Rejects when neither opens. */
 export async function resumeSession(
-  host: MemoryUiHost,
+  host: Pick<MemoryUiHost, "rpc" | "openThread" | "openDraft">,
   session: ResumableSession,
   projectId?: string | null,
-): Promise<void> {
+): Promise<"resumed" | "handoff"> {
   const resolved = await host.rpc.call("t3.resolveSession", {
     rhSessionId: session.id,
     harness: session.harness,
@@ -631,7 +570,7 @@ export async function resumeSession(
   if (resolved.mode !== "open-draft") {
     if (!resolved.threadId) throw new Error("RivetHub found a thread but returned no thread id.");
     host.openThread(resolved.threadId);
-    return;
+    return "resumed";
   }
   const cwd = resolved.cwd ?? session.cwd;
   const opened = await host.openDraft({
@@ -642,6 +581,7 @@ export async function resumeSession(
   if (!opened) {
     throw new Error("T3 could not open a draft. Check that this environment is connected.");
   }
+  return "handoff";
 }
 
 export function sessionTitle(session: Pick<SessionSummary, "id" | "title">): string {

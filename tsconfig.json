@@ -15,6 +15,7 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "baseUrl": ".",
+    "rootDirs": ["./vendor/rivethub-app/apps/web/src", "./src/adapters/rivethub-web/replacements"],
     "paths": {
       "@t3tools/plugin-sdk": ["./vendor/t3-plugin-sdk/plugin-sdk/index.d.ts"],
       "@t3tools/plugin-sdk/web": ["./vendor/t3-plugin-sdk/plugin-sdk/web.d.ts"],
@@ -27,7 +28,15 @@
       "@t3tools/contracts/*": ["./vendor/t3-plugin-sdk/contracts/*"],
       "@t3tools/shared/*": ["./vendor/t3-plugin-sdk/shared/*"],
       "@t3tools/provider-core": ["./vendor/t3-plugin-sdk/provider-core/index.d.ts"],
-      "@t3tools/provider-core/*": ["./vendor/t3-plugin-sdk/provider-core/*"]
+      "@t3tools/provider-core/*": ["./vendor/t3-plugin-sdk/provider-core/*"],
+      "@rivethub/contracts": ["./vendor/rivethub-app/packages/contracts/src/index.ts"],
+      "@rivethub/client": ["./vendor/rivethub-app/packages/client/src/index.ts"],
+      "@rivethub/client-runtime/format": ["./vendor/rivethub-app/packages/client-runtime/src/format.ts"],
+      "@rivethub/client-runtime/exchange": ["./vendor/rivethub-app/packages/client-runtime/src/exchange.ts"],
+      "@rivethub/client-runtime/markdown": ["./vendor/rivethub-app/packages/client-runtime/src/markdown.ts"],
+      "@rivethub/client-runtime/hub-list": ["./vendor/rivethub-app/packages/client-runtime/src/hubList.ts"],
+      "@rivethub/client-runtime/query-keys": ["./vendor/rivethub-app/packages/client-runtime/src/queryKeys.ts"],
+      "@rivethub/client-runtime/sign-in": ["./vendor/rivethub-app/packages/client-runtime/src/signIn.ts"]
     }
   },
   "include": ["src", "test", "scripts"]

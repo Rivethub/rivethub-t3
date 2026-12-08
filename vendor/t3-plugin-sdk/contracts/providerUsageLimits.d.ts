@@ -72,6 +72,8 @@ export declare const ServerProviderUsageLimits: Schema.Struct<{
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>>;
+    /** Limits need T3 to read the provider's sign-in, and the user has not allowed usage access yet. */
+    readonly needsUsageAccess: Schema.optional<Schema.Literal<true>>;
     readonly unavailable: Schema.optional<Schema.Struct<{
         readonly reason: Schema.Literals<readonly ["unsupported", "probeFailed"]>;
         readonly message: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -135,6 +137,8 @@ export declare const UsageLimitSourceAccount: Schema.Struct<{
             readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>;
+        /** Limits need T3 to read the provider's sign-in, and the user has not allowed usage access yet. */
+        readonly needsUsageAccess: Schema.optional<Schema.Literal<true>>;
         readonly unavailable: Schema.optional<Schema.Struct<{
             readonly reason: Schema.Literals<readonly ["unsupported", "probeFailed"]>;
             readonly message: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -142,9 +146,36 @@ export declare const UsageLimitSourceAccount: Schema.Struct<{
     }>;
 }>;
 export type UsageLimitSourceAccount = typeof UsageLimitSourceAccount.Type;
+export declare const HttpQuotaAccount: Schema.Struct<{
+    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
+    readonly windows: Schema.$Array<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly kind: Schema.Literals<readonly ["session", "weekly", "monthly", "other"]>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly usedPercent: Schema.Number;
+        readonly resetsAt: Schema.optional<Schema.String>;
+    }>>;
+}>;
+export declare const HttpQuotaResponse: Schema.Struct<{
+    readonly version: Schema.Literal<1>;
+    readonly accounts: Schema.$Array<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
+        readonly windows: Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly kind: Schema.Literals<readonly ["session", "weekly", "monthly", "other"]>;
+            readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly usedPercent: Schema.Number;
+            readonly resetsAt: Schema.optional<Schema.String>;
+        }>>;
+    }>>;
+}>;
 export declare const UsageLimitSourceSnapshot: Schema.Struct<{
     readonly id: Schema.brand<Schema.String, "UsageLimitSourceId">;
-    readonly kind: Schema.Literal<"cliproxy">;
+    readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
     readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     /** Origin of the hub, which also serves the agents sent through it. */
     readonly origin: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -193,18 +224,34 @@ export declare const UsageLimitSourceSnapshot: Schema.Struct<{
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             }>>;
+            /** Limits need T3 to read the provider's sign-in, and the user has not allowed usage access yet. */
+            readonly needsUsageAccess: Schema.optional<Schema.Literal<true>>;
             readonly unavailable: Schema.optional<Schema.Struct<{
                 readonly reason: Schema.Literals<readonly ["unsupported", "probeFailed"]>;
                 readonly message: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>>;
         }>;
     }>>;
+    readonly quotaAccounts: Schema.optional<ForwardCompatibleArray<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
+        readonly windows: Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly kind: Schema.Literals<readonly ["session", "weekly", "monthly", "other"]>;
+            readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly usedPercent: Schema.Number;
+            readonly resetsAt: Schema.optional<Schema.String>;
+        }>>;
+    }>>>;
+    /** Hub provider names of enabled accounts that T3 Code cannot read. */
+    readonly unreadProviders: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
     readonly error: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>;
 export type UsageLimitSourceSnapshot = typeof UsageLimitSourceSnapshot.Type;
 export declare const UsageLimitSourceSnapshots: ForwardCompatibleArray<Schema.Struct<{
     readonly id: Schema.brand<Schema.String, "UsageLimitSourceId">;
-    readonly kind: Schema.Literal<"cliproxy">;
+    readonly kind: Schema.Literals<readonly ["cliproxy", "http"]>;
     readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     /** Origin of the hub, which also serves the agents sent through it. */
     readonly origin: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -253,12 +300,28 @@ export declare const UsageLimitSourceSnapshots: ForwardCompatibleArray<Schema.St
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             }>>;
+            /** Limits need T3 to read the provider's sign-in, and the user has not allowed usage access yet. */
+            readonly needsUsageAccess: Schema.optional<Schema.Literal<true>>;
             readonly unavailable: Schema.optional<Schema.Struct<{
                 readonly reason: Schema.Literals<readonly ["unsupported", "probeFailed"]>;
                 readonly message: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             }>>;
         }>;
     }>>;
+    readonly quotaAccounts: Schema.optional<ForwardCompatibleArray<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
+        readonly windows: Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly kind: Schema.Literals<readonly ["session", "weekly", "monthly", "other"]>;
+            readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly usedPercent: Schema.Number;
+            readonly resetsAt: Schema.optional<Schema.String>;
+        }>>;
+    }>>>;
+    /** Hub provider names of enabled accounts that T3 Code cannot read. */
+    readonly unreadProviders: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
     readonly error: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
 }>>;
 export type UsageLimitSourceSnapshots = typeof UsageLimitSourceSnapshots.Type;
@@ -344,6 +407,8 @@ export declare const UsageLimitsReport: Schema.Struct<{
                 readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
                 readonly url: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             }>>;
+            /** Limits need T3 to read the provider's sign-in, and the user has not allowed usage access yet. */
+            readonly needsUsageAccess: Schema.optional<Schema.Literal<true>>;
             readonly unavailable: Schema.optional<Schema.Struct<{
                 readonly reason: Schema.Literals<readonly ["unsupported", "probeFailed"]>;
                 readonly message: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;

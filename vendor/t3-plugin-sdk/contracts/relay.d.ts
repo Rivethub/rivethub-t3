@@ -6,6 +6,8 @@ import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware";
 import * as HttpApiSchema from "effect/http-api/HttpApiSchema";
 import * as HttpApiSecurity from "effect/http-api/HttpApiSecurity";
+import { RelayHostRequestConflictError, RelayHostRequestInvalidError, RelayHostRequestNotFoundError, RelayHostRequestRateLimitedError } from "./relayHostRequests.ts";
+export * from "./relayHostRequests.ts";
 export declare const RelayAgentAwarenessPlatform: Schema.Literals<readonly ["ios", "android"]>;
 export type RelayAgentAwarenessPlatform = typeof RelayAgentAwarenessPlatform.Type;
 export declare const RelayAgentAwarenessPhase: Schema.Literals<readonly ["starting", "running", "waiting_for_approval", "waiting_for_input", "completed", "failed", "stale"]>;
@@ -322,15 +324,17 @@ export declare const RelayEnvironmentLinkProofPayload: Schema.Struct<{
         readonly platform: Schema.Struct<{
             readonly os: Schema.Literals<readonly ["darwin", "linux", "windows", "unknown"]>;
             readonly arch: Schema.Literals<readonly ["arm64", "x64", "other"]>;
-            readonly machine: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>>;
+            readonly machine: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
         }>;
         readonly serverVersion: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly orchestrationProtocolVersion: Schema.optionalKey<Schema.Int>;
         readonly databaseMigration: Schema.optionalKey<Schema.Int>;
+        readonly alwaysOn: Schema.optionalKey<Schema.Boolean>;
         readonly capabilities: Schema.Struct<{
             readonly repositoryIdentity: Schema.withDecodingDefault<Schema.Boolean, never>;
             readonly connectionProbe: Schema.optionalKey<Schema.Boolean>;
             readonly accessTokenRenewal: Schema.optionalKey<Schema.Boolean>;
+            readonly sessionKeyPairing: Schema.optionalKey<Schema.Boolean>;
             readonly attachmentUploads: Schema.optionalKey<Schema.Boolean>;
             readonly questionAttachments: Schema.optionalKey<Schema.Boolean>;
             readonly fileAttachments: Schema.optionalKey<Schema.Struct<{
@@ -360,6 +364,7 @@ export declare const RelayEnvironmentLinkProofPayload: Schema.Struct<{
             readonly projectProviderInstanceOverrides: Schema.optionalKey<Schema.Boolean>;
             readonly threadSnooze: Schema.optionalKey<Schema.Boolean>;
             readonly threadForceStop: Schema.optionalKey<Schema.Boolean>;
+            readonly hostPressure: Schema.optionalKey<Schema.Boolean>;
             readonly environmentThemes: Schema.optionalKey<Schema.Boolean>;
             readonly usageLimitSources: Schema.optionalKey<Schema.Boolean>;
             readonly providerWorkspaceSnapshotsOnDemand: Schema.optionalKey<Schema.Boolean>;
@@ -384,7 +389,7 @@ export declare const RelayEnvironmentLinkProofPayload: Schema.Struct<{
             readonly pullRequestStackActions: Schema.optionalKey<Schema.Boolean>;
             readonly serverSelfUpdate: Schema.optionalKey<Schema.Literals<readonly ["boot-service", "respawn", "desktop-managed"]>>;
             readonly npmReleaseLookup: Schema.optionalKey<Schema.Boolean>;
-            readonly serverInstallation: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
+            readonly serverInstallation: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
                 readonly kind: Schema.Literals<readonly ["npx", "pnpm-dlx", "bunx"]>;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"npm-global">;
@@ -393,26 +398,31 @@ export declare const RelayEnvironmentLinkProofPayload: Schema.Struct<{
                 readonly kind: Schema.Literal<"t3-launcher">;
                 readonly launcher: Schema.String;
                 readonly baseDir: Schema.String;
-            }>]>>, Schema.Unknown, never, never>>;
+            }>]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
             readonly serverSelfUpdateProgress: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateStaging: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateThreadContinuation: Schema.optionalKey<Schema.Boolean>;
             readonly agentActivityPublishing: Schema.optionalKey<Schema.Boolean>;
             readonly projectCloneTracking: Schema.optionalKey<Schema.Boolean>;
             readonly projectOrganization: Schema.optionalKey<Schema.Boolean>;
+            readonly threadWorkspaceMoves: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileListing: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileSearch: Schema.optionalKey<Schema.Boolean>;
             readonly environmentIcon: Schema.optionalKey<Schema.Boolean>;
+            readonly environmentName: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppUpdate: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppChannelSwitch: Schema.optionalKey<Schema.Boolean>;
             readonly commandOutputStreaming: Schema.optionalKey<Schema.Boolean>;
             readonly serverBrowser: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinks: Schema.optionalKey<Schema.Boolean>;
+            readonly threadGroups: Schema.optionalKey<Schema.Boolean>;
             readonly mcpModeLimitHeader: Schema.optionalKey<Schema.Boolean>;
             readonly linkFence: Schema.optionalKey<Schema.Boolean>;
             readonly linkThreadStream: Schema.optionalKey<Schema.Boolean>;
             readonly linkClientPairing: Schema.optionalKey<Schema.Boolean>;
             readonly linkPairingForLink: Schema.optionalKey<Schema.Boolean>;
+            readonly runScopedThreadWait: Schema.optionalKey<Schema.Boolean>;
+            readonly threadImport: Schema.optionalKey<Schema.Boolean>;
             readonly mcpApprovalCodes: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinkPairingCodes: Schema.optionalKey<Schema.Boolean>;
             readonly mcpHostedApproval: Schema.optionalKey<Schema.Boolean>;
@@ -424,8 +434,12 @@ export declare const RelayEnvironmentLinkProofPayload: Schema.Struct<{
             readonly cloudVoiceTranscription: Schema.optionalKey<Schema.Boolean>;
             readonly shellThreadFamilies: Schema.optionalKey<Schema.Boolean>;
             readonly shellOlderSettled: Schema.optionalKey<Schema.Boolean>;
+            readonly htmlPreviewTheme: Schema.optionalKey<Schema.Boolean>;
             readonly linkedThreadRefreshes: Schema.optionalKey<Schema.Boolean>;
+            readonly agentFeedback: Schema.optionalKey<Schema.Boolean>;
             readonly issueLinkedThreads: Schema.optionalKey<Schema.Boolean>;
+            readonly issueTrackerAccounts: Schema.optionalKey<Schema.Boolean>;
+            readonly wsAckWindow: Schema.optionalKey<Schema.Int>;
         }>;
     }>;
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
@@ -604,6 +618,21 @@ declare const RelayAgentActivityPublishProofInvalidError_base: Schema.Class<Rela
 export declare class RelayAgentActivityPublishProofInvalidError extends RelayAgentActivityPublishProofInvalidError_base {
     get message(): string;
 }
+declare const RelayAgentActivityPublishRateLimitedError_base: Schema.Class<RelayAgentActivityPublishRateLimitedError, Schema.TaggedStruct<"RelayAgentActivityPublishRateLimitedError", {
+    readonly code: Schema.Literal<"agent_activity_publish_rate_limited">;
+    readonly retryAfterSeconds: Schema.Int;
+    readonly traceId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>, import("effect/Cause").YieldableError>;
+export declare class RelayAgentActivityPublishRateLimitedError extends RelayAgentActivityPublishRateLimitedError_base {
+    get message(): string;
+}
+declare const RelayMobileDeviceNotRegisteredError_base: Schema.Class<RelayMobileDeviceNotRegisteredError, Schema.TaggedStruct<"RelayMobileDeviceNotRegisteredError", {
+    readonly code: Schema.Literal<"mobile_device_not_registered">;
+    readonly traceId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>, import("effect/Cause").YieldableError>;
+export declare class RelayMobileDeviceNotRegisteredError extends RelayMobileDeviceNotRegisteredError_base {
+    get message(): string;
+}
 declare const RelayInternalError_base: Schema.Class<RelayInternalError, Schema.TaggedStruct<"RelayInternalError", {
     readonly code: Schema.Literal<"internal_error">;
     readonly reason: Schema.Literals<readonly ["database_unavailable", "persistence_failed", "upstream_unavailable", "internal_error"]>;
@@ -612,7 +641,7 @@ declare const RelayInternalError_base: Schema.Class<RelayInternalError, Schema.T
 export declare class RelayInternalError extends RelayInternalError_base {
     get message(): string;
 }
-export declare const RelayProtectedError: Schema.Union<readonly [typeof RelayAuthInvalidError, typeof RelayEnvironmentLinkProofExpiredError, typeof RelayEnvironmentLinkProofInvalidError, typeof RelayEnvironmentConnectNotAuthorizedError, typeof RelayEnvironmentEndpointUnavailableError, typeof RelayEnvironmentEndpointTimedOutError, typeof RelayEnvironmentLinkFailedError, typeof RelayEnvironmentLinkUnavailableError, typeof RelayEnvironmentLinkLimitExceededError, typeof RelayAgentActivityPublishProofExpiredError, typeof RelayAgentActivityPublishProofInvalidError, typeof RelayInternalError]>;
+export declare const RelayProtectedError: Schema.Union<readonly [typeof RelayAuthInvalidError, typeof RelayEnvironmentLinkProofExpiredError, typeof RelayEnvironmentLinkProofInvalidError, typeof RelayEnvironmentConnectNotAuthorizedError, typeof RelayEnvironmentEndpointUnavailableError, typeof RelayEnvironmentEndpointTimedOutError, typeof RelayEnvironmentLinkFailedError, typeof RelayEnvironmentLinkUnavailableError, typeof RelayEnvironmentLinkLimitExceededError, typeof RelayAgentActivityPublishProofExpiredError, typeof RelayAgentActivityPublishProofInvalidError, typeof RelayAgentActivityPublishRateLimitedError, typeof RelayHostRequestInvalidError, typeof RelayHostRequestNotFoundError, typeof RelayHostRequestConflictError, typeof RelayHostRequestRateLimitedError, typeof RelayInternalError]>;
 export type RelayProtectedError = typeof RelayProtectedError.Type;
 declare const RelayClientPrincipal_base: Context.ServiceClass<RelayClientPrincipal, "@t3tools/contracts/relay/RelayClientPrincipal", {
     readonly userId: string;
@@ -787,15 +816,17 @@ export declare const RelayEnvironmentStatusResponse: Schema.Struct<{
         readonly platform: Schema.Struct<{
             readonly os: Schema.Literals<readonly ["darwin", "linux", "windows", "unknown"]>;
             readonly arch: Schema.Literals<readonly ["arm64", "x64", "other"]>;
-            readonly machine: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>>;
+            readonly machine: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
         }>;
         readonly serverVersion: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly orchestrationProtocolVersion: Schema.optionalKey<Schema.Int>;
         readonly databaseMigration: Schema.optionalKey<Schema.Int>;
+        readonly alwaysOn: Schema.optionalKey<Schema.Boolean>;
         readonly capabilities: Schema.Struct<{
             readonly repositoryIdentity: Schema.withDecodingDefault<Schema.Boolean, never>;
             readonly connectionProbe: Schema.optionalKey<Schema.Boolean>;
             readonly accessTokenRenewal: Schema.optionalKey<Schema.Boolean>;
+            readonly sessionKeyPairing: Schema.optionalKey<Schema.Boolean>;
             readonly attachmentUploads: Schema.optionalKey<Schema.Boolean>;
             readonly questionAttachments: Schema.optionalKey<Schema.Boolean>;
             readonly fileAttachments: Schema.optionalKey<Schema.Struct<{
@@ -825,6 +856,7 @@ export declare const RelayEnvironmentStatusResponse: Schema.Struct<{
             readonly projectProviderInstanceOverrides: Schema.optionalKey<Schema.Boolean>;
             readonly threadSnooze: Schema.optionalKey<Schema.Boolean>;
             readonly threadForceStop: Schema.optionalKey<Schema.Boolean>;
+            readonly hostPressure: Schema.optionalKey<Schema.Boolean>;
             readonly environmentThemes: Schema.optionalKey<Schema.Boolean>;
             readonly usageLimitSources: Schema.optionalKey<Schema.Boolean>;
             readonly providerWorkspaceSnapshotsOnDemand: Schema.optionalKey<Schema.Boolean>;
@@ -849,7 +881,7 @@ export declare const RelayEnvironmentStatusResponse: Schema.Struct<{
             readonly pullRequestStackActions: Schema.optionalKey<Schema.Boolean>;
             readonly serverSelfUpdate: Schema.optionalKey<Schema.Literals<readonly ["boot-service", "respawn", "desktop-managed"]>>;
             readonly npmReleaseLookup: Schema.optionalKey<Schema.Boolean>;
-            readonly serverInstallation: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
+            readonly serverInstallation: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
                 readonly kind: Schema.Literals<readonly ["npx", "pnpm-dlx", "bunx"]>;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"npm-global">;
@@ -858,26 +890,31 @@ export declare const RelayEnvironmentStatusResponse: Schema.Struct<{
                 readonly kind: Schema.Literal<"t3-launcher">;
                 readonly launcher: Schema.String;
                 readonly baseDir: Schema.String;
-            }>]>>, Schema.Unknown, never, never>>;
+            }>]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
             readonly serverSelfUpdateProgress: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateStaging: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateThreadContinuation: Schema.optionalKey<Schema.Boolean>;
             readonly agentActivityPublishing: Schema.optionalKey<Schema.Boolean>;
             readonly projectCloneTracking: Schema.optionalKey<Schema.Boolean>;
             readonly projectOrganization: Schema.optionalKey<Schema.Boolean>;
+            readonly threadWorkspaceMoves: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileListing: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileSearch: Schema.optionalKey<Schema.Boolean>;
             readonly environmentIcon: Schema.optionalKey<Schema.Boolean>;
+            readonly environmentName: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppUpdate: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppChannelSwitch: Schema.optionalKey<Schema.Boolean>;
             readonly commandOutputStreaming: Schema.optionalKey<Schema.Boolean>;
             readonly serverBrowser: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinks: Schema.optionalKey<Schema.Boolean>;
+            readonly threadGroups: Schema.optionalKey<Schema.Boolean>;
             readonly mcpModeLimitHeader: Schema.optionalKey<Schema.Boolean>;
             readonly linkFence: Schema.optionalKey<Schema.Boolean>;
             readonly linkThreadStream: Schema.optionalKey<Schema.Boolean>;
             readonly linkClientPairing: Schema.optionalKey<Schema.Boolean>;
             readonly linkPairingForLink: Schema.optionalKey<Schema.Boolean>;
+            readonly runScopedThreadWait: Schema.optionalKey<Schema.Boolean>;
+            readonly threadImport: Schema.optionalKey<Schema.Boolean>;
             readonly mcpApprovalCodes: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinkPairingCodes: Schema.optionalKey<Schema.Boolean>;
             readonly mcpHostedApproval: Schema.optionalKey<Schema.Boolean>;
@@ -889,8 +926,12 @@ export declare const RelayEnvironmentStatusResponse: Schema.Struct<{
             readonly cloudVoiceTranscription: Schema.optionalKey<Schema.Boolean>;
             readonly shellThreadFamilies: Schema.optionalKey<Schema.Boolean>;
             readonly shellOlderSettled: Schema.optionalKey<Schema.Boolean>;
+            readonly htmlPreviewTheme: Schema.optionalKey<Schema.Boolean>;
             readonly linkedThreadRefreshes: Schema.optionalKey<Schema.Boolean>;
+            readonly agentFeedback: Schema.optionalKey<Schema.Boolean>;
             readonly issueLinkedThreads: Schema.optionalKey<Schema.Boolean>;
+            readonly issueTrackerAccounts: Schema.optionalKey<Schema.Boolean>;
+            readonly wsAckWindow: Schema.optionalKey<Schema.Int>;
         }>;
     }>>;
     readonly error: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -965,15 +1006,17 @@ export declare const RelayEnvironmentHealthResponseProofPayload: Schema.Struct<{
         readonly platform: Schema.Struct<{
             readonly os: Schema.Literals<readonly ["darwin", "linux", "windows", "unknown"]>;
             readonly arch: Schema.Literals<readonly ["arm64", "x64", "other"]>;
-            readonly machine: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>>;
+            readonly machine: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
         }>;
         readonly serverVersion: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly orchestrationProtocolVersion: Schema.optionalKey<Schema.Int>;
         readonly databaseMigration: Schema.optionalKey<Schema.Int>;
+        readonly alwaysOn: Schema.optionalKey<Schema.Boolean>;
         readonly capabilities: Schema.Struct<{
             readonly repositoryIdentity: Schema.withDecodingDefault<Schema.Boolean, never>;
             readonly connectionProbe: Schema.optionalKey<Schema.Boolean>;
             readonly accessTokenRenewal: Schema.optionalKey<Schema.Boolean>;
+            readonly sessionKeyPairing: Schema.optionalKey<Schema.Boolean>;
             readonly attachmentUploads: Schema.optionalKey<Schema.Boolean>;
             readonly questionAttachments: Schema.optionalKey<Schema.Boolean>;
             readonly fileAttachments: Schema.optionalKey<Schema.Struct<{
@@ -1003,6 +1046,7 @@ export declare const RelayEnvironmentHealthResponseProofPayload: Schema.Struct<{
             readonly projectProviderInstanceOverrides: Schema.optionalKey<Schema.Boolean>;
             readonly threadSnooze: Schema.optionalKey<Schema.Boolean>;
             readonly threadForceStop: Schema.optionalKey<Schema.Boolean>;
+            readonly hostPressure: Schema.optionalKey<Schema.Boolean>;
             readonly environmentThemes: Schema.optionalKey<Schema.Boolean>;
             readonly usageLimitSources: Schema.optionalKey<Schema.Boolean>;
             readonly providerWorkspaceSnapshotsOnDemand: Schema.optionalKey<Schema.Boolean>;
@@ -1027,7 +1071,7 @@ export declare const RelayEnvironmentHealthResponseProofPayload: Schema.Struct<{
             readonly pullRequestStackActions: Schema.optionalKey<Schema.Boolean>;
             readonly serverSelfUpdate: Schema.optionalKey<Schema.Literals<readonly ["boot-service", "respawn", "desktop-managed"]>>;
             readonly npmReleaseLookup: Schema.optionalKey<Schema.Boolean>;
-            readonly serverInstallation: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
+            readonly serverInstallation: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
                 readonly kind: Schema.Literals<readonly ["npx", "pnpm-dlx", "bunx"]>;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"npm-global">;
@@ -1036,26 +1080,31 @@ export declare const RelayEnvironmentHealthResponseProofPayload: Schema.Struct<{
                 readonly kind: Schema.Literal<"t3-launcher">;
                 readonly launcher: Schema.String;
                 readonly baseDir: Schema.String;
-            }>]>>, Schema.Unknown, never, never>>;
+            }>]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
             readonly serverSelfUpdateProgress: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateStaging: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateThreadContinuation: Schema.optionalKey<Schema.Boolean>;
             readonly agentActivityPublishing: Schema.optionalKey<Schema.Boolean>;
             readonly projectCloneTracking: Schema.optionalKey<Schema.Boolean>;
             readonly projectOrganization: Schema.optionalKey<Schema.Boolean>;
+            readonly threadWorkspaceMoves: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileListing: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileSearch: Schema.optionalKey<Schema.Boolean>;
             readonly environmentIcon: Schema.optionalKey<Schema.Boolean>;
+            readonly environmentName: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppUpdate: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppChannelSwitch: Schema.optionalKey<Schema.Boolean>;
             readonly commandOutputStreaming: Schema.optionalKey<Schema.Boolean>;
             readonly serverBrowser: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinks: Schema.optionalKey<Schema.Boolean>;
+            readonly threadGroups: Schema.optionalKey<Schema.Boolean>;
             readonly mcpModeLimitHeader: Schema.optionalKey<Schema.Boolean>;
             readonly linkFence: Schema.optionalKey<Schema.Boolean>;
             readonly linkThreadStream: Schema.optionalKey<Schema.Boolean>;
             readonly linkClientPairing: Schema.optionalKey<Schema.Boolean>;
             readonly linkPairingForLink: Schema.optionalKey<Schema.Boolean>;
+            readonly runScopedThreadWait: Schema.optionalKey<Schema.Boolean>;
+            readonly threadImport: Schema.optionalKey<Schema.Boolean>;
             readonly mcpApprovalCodes: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinkPairingCodes: Schema.optionalKey<Schema.Boolean>;
             readonly mcpHostedApproval: Schema.optionalKey<Schema.Boolean>;
@@ -1067,8 +1116,12 @@ export declare const RelayEnvironmentHealthResponseProofPayload: Schema.Struct<{
             readonly cloudVoiceTranscription: Schema.optionalKey<Schema.Boolean>;
             readonly shellThreadFamilies: Schema.optionalKey<Schema.Boolean>;
             readonly shellOlderSettled: Schema.optionalKey<Schema.Boolean>;
+            readonly htmlPreviewTheme: Schema.optionalKey<Schema.Boolean>;
             readonly linkedThreadRefreshes: Schema.optionalKey<Schema.Boolean>;
+            readonly agentFeedback: Schema.optionalKey<Schema.Boolean>;
             readonly issueLinkedThreads: Schema.optionalKey<Schema.Boolean>;
+            readonly issueTrackerAccounts: Schema.optionalKey<Schema.Boolean>;
+            readonly wsAckWindow: Schema.optionalKey<Schema.Int>;
         }>;
     }>;
     readonly checkedAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1089,15 +1142,17 @@ export declare const RelayEnvironmentHealthResponse: Schema.Struct<{
         readonly platform: Schema.Struct<{
             readonly os: Schema.Literals<readonly ["darwin", "linux", "windows", "unknown"]>;
             readonly arch: Schema.Literals<readonly ["arm64", "x64", "other"]>;
-            readonly machine: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>>;
+            readonly machine: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
         }>;
         readonly serverVersion: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly orchestrationProtocolVersion: Schema.optionalKey<Schema.Int>;
         readonly databaseMigration: Schema.optionalKey<Schema.Int>;
+        readonly alwaysOn: Schema.optionalKey<Schema.Boolean>;
         readonly capabilities: Schema.Struct<{
             readonly repositoryIdentity: Schema.withDecodingDefault<Schema.Boolean, never>;
             readonly connectionProbe: Schema.optionalKey<Schema.Boolean>;
             readonly accessTokenRenewal: Schema.optionalKey<Schema.Boolean>;
+            readonly sessionKeyPairing: Schema.optionalKey<Schema.Boolean>;
             readonly attachmentUploads: Schema.optionalKey<Schema.Boolean>;
             readonly questionAttachments: Schema.optionalKey<Schema.Boolean>;
             readonly fileAttachments: Schema.optionalKey<Schema.Struct<{
@@ -1127,6 +1182,7 @@ export declare const RelayEnvironmentHealthResponse: Schema.Struct<{
             readonly projectProviderInstanceOverrides: Schema.optionalKey<Schema.Boolean>;
             readonly threadSnooze: Schema.optionalKey<Schema.Boolean>;
             readonly threadForceStop: Schema.optionalKey<Schema.Boolean>;
+            readonly hostPressure: Schema.optionalKey<Schema.Boolean>;
             readonly environmentThemes: Schema.optionalKey<Schema.Boolean>;
             readonly usageLimitSources: Schema.optionalKey<Schema.Boolean>;
             readonly providerWorkspaceSnapshotsOnDemand: Schema.optionalKey<Schema.Boolean>;
@@ -1151,7 +1207,7 @@ export declare const RelayEnvironmentHealthResponse: Schema.Struct<{
             readonly pullRequestStackActions: Schema.optionalKey<Schema.Boolean>;
             readonly serverSelfUpdate: Schema.optionalKey<Schema.Literals<readonly ["boot-service", "respawn", "desktop-managed"]>>;
             readonly npmReleaseLookup: Schema.optionalKey<Schema.Boolean>;
-            readonly serverInstallation: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
+            readonly serverInstallation: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
                 readonly kind: Schema.Literals<readonly ["npx", "pnpm-dlx", "bunx"]>;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"npm-global">;
@@ -1160,26 +1216,31 @@ export declare const RelayEnvironmentHealthResponse: Schema.Struct<{
                 readonly kind: Schema.Literal<"t3-launcher">;
                 readonly launcher: Schema.String;
                 readonly baseDir: Schema.String;
-            }>]>>, Schema.Unknown, never, never>>;
+            }>]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
             readonly serverSelfUpdateProgress: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateStaging: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateThreadContinuation: Schema.optionalKey<Schema.Boolean>;
             readonly agentActivityPublishing: Schema.optionalKey<Schema.Boolean>;
             readonly projectCloneTracking: Schema.optionalKey<Schema.Boolean>;
             readonly projectOrganization: Schema.optionalKey<Schema.Boolean>;
+            readonly threadWorkspaceMoves: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileListing: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileSearch: Schema.optionalKey<Schema.Boolean>;
             readonly environmentIcon: Schema.optionalKey<Schema.Boolean>;
+            readonly environmentName: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppUpdate: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppChannelSwitch: Schema.optionalKey<Schema.Boolean>;
             readonly commandOutputStreaming: Schema.optionalKey<Schema.Boolean>;
             readonly serverBrowser: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinks: Schema.optionalKey<Schema.Boolean>;
+            readonly threadGroups: Schema.optionalKey<Schema.Boolean>;
             readonly mcpModeLimitHeader: Schema.optionalKey<Schema.Boolean>;
             readonly linkFence: Schema.optionalKey<Schema.Boolean>;
             readonly linkThreadStream: Schema.optionalKey<Schema.Boolean>;
             readonly linkClientPairing: Schema.optionalKey<Schema.Boolean>;
             readonly linkPairingForLink: Schema.optionalKey<Schema.Boolean>;
+            readonly runScopedThreadWait: Schema.optionalKey<Schema.Boolean>;
+            readonly threadImport: Schema.optionalKey<Schema.Boolean>;
             readonly mcpApprovalCodes: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinkPairingCodes: Schema.optionalKey<Schema.Boolean>;
             readonly mcpHostedApproval: Schema.optionalKey<Schema.Boolean>;
@@ -1191,8 +1252,12 @@ export declare const RelayEnvironmentHealthResponse: Schema.Struct<{
             readonly cloudVoiceTranscription: Schema.optionalKey<Schema.Boolean>;
             readonly shellThreadFamilies: Schema.optionalKey<Schema.Boolean>;
             readonly shellOlderSettled: Schema.optionalKey<Schema.Boolean>;
+            readonly htmlPreviewTheme: Schema.optionalKey<Schema.Boolean>;
             readonly linkedThreadRefreshes: Schema.optionalKey<Schema.Boolean>;
+            readonly agentFeedback: Schema.optionalKey<Schema.Boolean>;
             readonly issueLinkedThreads: Schema.optionalKey<Schema.Boolean>;
+            readonly issueTrackerAccounts: Schema.optionalKey<Schema.Boolean>;
+            readonly wsAckWindow: Schema.optionalKey<Schema.Int>;
         }>;
     }>;
     readonly checkedAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1310,7 +1375,7 @@ export declare const RelayRegisterLiveActivityEndpoint: HttpApiEndpoint.HttpApiE
     readonly dpop: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>>, Schema.toCodecJson<Schema.Struct<{
     readonly ok: Schema.Boolean;
-}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayInternalError>, never, never>;
+}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayMobileDeviceNotRegisteredError | typeof RelayInternalError>, never, never>;
 export declare const RelayAgentActivitySnapshotResponse: Schema.Struct<{
     readonly aggregate: Schema.NullOr<Schema.Struct<{
         readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -1417,15 +1482,17 @@ export declare const RelayGetEnvironmentStatusEndpoint: HttpApiEndpoint.HttpApiE
         readonly platform: Schema.Struct<{
             readonly os: Schema.Literals<readonly ["darwin", "linux", "windows", "unknown"]>;
             readonly arch: Schema.Literals<readonly ["arm64", "x64", "other"]>;
-            readonly machine: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>>;
+            readonly machine: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
         }>;
         readonly serverVersion: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly orchestrationProtocolVersion: Schema.optionalKey<Schema.Int>;
         readonly databaseMigration: Schema.optionalKey<Schema.Int>;
+        readonly alwaysOn: Schema.optionalKey<Schema.Boolean>;
         readonly capabilities: Schema.Struct<{
             readonly repositoryIdentity: Schema.withDecodingDefault<Schema.Boolean, never>;
             readonly connectionProbe: Schema.optionalKey<Schema.Boolean>;
             readonly accessTokenRenewal: Schema.optionalKey<Schema.Boolean>;
+            readonly sessionKeyPairing: Schema.optionalKey<Schema.Boolean>;
             readonly attachmentUploads: Schema.optionalKey<Schema.Boolean>;
             readonly questionAttachments: Schema.optionalKey<Schema.Boolean>;
             readonly fileAttachments: Schema.optionalKey<Schema.Struct<{
@@ -1455,6 +1522,7 @@ export declare const RelayGetEnvironmentStatusEndpoint: HttpApiEndpoint.HttpApiE
             readonly projectProviderInstanceOverrides: Schema.optionalKey<Schema.Boolean>;
             readonly threadSnooze: Schema.optionalKey<Schema.Boolean>;
             readonly threadForceStop: Schema.optionalKey<Schema.Boolean>;
+            readonly hostPressure: Schema.optionalKey<Schema.Boolean>;
             readonly environmentThemes: Schema.optionalKey<Schema.Boolean>;
             readonly usageLimitSources: Schema.optionalKey<Schema.Boolean>;
             readonly providerWorkspaceSnapshotsOnDemand: Schema.optionalKey<Schema.Boolean>;
@@ -1479,7 +1547,7 @@ export declare const RelayGetEnvironmentStatusEndpoint: HttpApiEndpoint.HttpApiE
             readonly pullRequestStackActions: Schema.optionalKey<Schema.Boolean>;
             readonly serverSelfUpdate: Schema.optionalKey<Schema.Literals<readonly ["boot-service", "respawn", "desktop-managed"]>>;
             readonly npmReleaseLookup: Schema.optionalKey<Schema.Boolean>;
-            readonly serverInstallation: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
+            readonly serverInstallation: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
                 readonly kind: Schema.Literals<readonly ["npx", "pnpm-dlx", "bunx"]>;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"npm-global">;
@@ -1488,26 +1556,31 @@ export declare const RelayGetEnvironmentStatusEndpoint: HttpApiEndpoint.HttpApiE
                 readonly kind: Schema.Literal<"t3-launcher">;
                 readonly launcher: Schema.String;
                 readonly baseDir: Schema.String;
-            }>]>>, Schema.Unknown, never, never>>;
+            }>]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
             readonly serverSelfUpdateProgress: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateStaging: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateThreadContinuation: Schema.optionalKey<Schema.Boolean>;
             readonly agentActivityPublishing: Schema.optionalKey<Schema.Boolean>;
             readonly projectCloneTracking: Schema.optionalKey<Schema.Boolean>;
             readonly projectOrganization: Schema.optionalKey<Schema.Boolean>;
+            readonly threadWorkspaceMoves: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileListing: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileSearch: Schema.optionalKey<Schema.Boolean>;
             readonly environmentIcon: Schema.optionalKey<Schema.Boolean>;
+            readonly environmentName: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppUpdate: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppChannelSwitch: Schema.optionalKey<Schema.Boolean>;
             readonly commandOutputStreaming: Schema.optionalKey<Schema.Boolean>;
             readonly serverBrowser: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinks: Schema.optionalKey<Schema.Boolean>;
+            readonly threadGroups: Schema.optionalKey<Schema.Boolean>;
             readonly mcpModeLimitHeader: Schema.optionalKey<Schema.Boolean>;
             readonly linkFence: Schema.optionalKey<Schema.Boolean>;
             readonly linkThreadStream: Schema.optionalKey<Schema.Boolean>;
             readonly linkClientPairing: Schema.optionalKey<Schema.Boolean>;
             readonly linkPairingForLink: Schema.optionalKey<Schema.Boolean>;
+            readonly runScopedThreadWait: Schema.optionalKey<Schema.Boolean>;
+            readonly threadImport: Schema.optionalKey<Schema.Boolean>;
             readonly mcpApprovalCodes: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinkPairingCodes: Schema.optionalKey<Schema.Boolean>;
             readonly mcpHostedApproval: Schema.optionalKey<Schema.Boolean>;
@@ -1519,8 +1592,12 @@ export declare const RelayGetEnvironmentStatusEndpoint: HttpApiEndpoint.HttpApiE
             readonly cloudVoiceTranscription: Schema.optionalKey<Schema.Boolean>;
             readonly shellThreadFamilies: Schema.optionalKey<Schema.Boolean>;
             readonly shellOlderSettled: Schema.optionalKey<Schema.Boolean>;
+            readonly htmlPreviewTheme: Schema.optionalKey<Schema.Boolean>;
             readonly linkedThreadRefreshes: Schema.optionalKey<Schema.Boolean>;
+            readonly agentFeedback: Schema.optionalKey<Schema.Boolean>;
             readonly issueLinkedThreads: Schema.optionalKey<Schema.Boolean>;
+            readonly issueTrackerAccounts: Schema.optionalKey<Schema.Boolean>;
+            readonly wsAckWindow: Schema.optionalKey<Schema.Int>;
         }>;
     }>>;
     readonly error: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -1537,6 +1614,11 @@ export declare const RelayWakeHeldHooksResponse: Schema.Struct<{
     readonly pending: Schema.Boolean;
 }>;
 export type RelayWakeHeldHooksResponse = typeof RelayWakeHeldHooksResponse.Type;
+/** Capabilities come from the approved request, so the host cannot widen them here. */
+export declare const RelayHostRequestLinkRequest: Schema.Struct<{
+    readonly proof: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>;
+export type RelayHostRequestLinkRequest = typeof RelayHostRequestLinkRequest.Type;
 export declare const RelayMobileTelemetrySignal: Schema.Literals<readonly ["logs", "metrics", "traces"]>;
 export type RelayMobileTelemetrySignal = typeof RelayMobileTelemetrySignal.Type;
 export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiGroup<"health", HttpApiEndpoint.HttpApiEndpoint<"health", "GET", "/health", never, never, never, never, Schema.toCodecJson<Schema.Struct<{
@@ -1587,7 +1669,7 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
     readonly dpop: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>>, Schema.toCodecJson<Schema.Struct<{
     readonly ok: Schema.Boolean;
-}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayDpopClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"getAgentActivitySnapshot", "GET", "/v1/mobile/agent-activity", never, never, never, Schema.toCodecStringTree<Schema.Struct<{
+}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayMobileDeviceNotRegisteredError | typeof RelayInternalError>, RelayDpopClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"getAgentActivitySnapshot", "GET", "/v1/mobile/agent-activity", never, never, never, Schema.toCodecStringTree<Schema.Struct<{
     readonly authorization: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly dpop: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>>, Schema.toCodecJson<Schema.Struct<{
@@ -1719,7 +1801,87 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
     readonly authorization: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>>, Schema.toCodecJson<Schema.Struct<{
     readonly ok: Schema.Boolean;
-}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"getT3ChatLink", "GET", "/v1/client/t3chat-link", never, never, never, Schema.toCodecStringTree<Schema.Struct<{
+}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"listHostRequests", "GET", "/v1/client/host-requests", never, never, never, Schema.toCodecStringTree<Schema.Struct<{
+    readonly authorization: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, Schema.toCodecJson<Schema.Struct<{
+    readonly requests: Schema.$Array<Schema.Struct<{
+        readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly status: Schema.Literals<readonly ["pending", "approved", "linked", "rejected", "cancelled", "expired"]>;
+        readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+        readonly environmentPublicKey: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly hostKeyThumbprint: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly managedTunnelsEnabled: Schema.Boolean;
+        readonly reported: Schema.Struct<{
+            readonly hostName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly platform: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly arch: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly version: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>;
+        readonly observed: Schema.NullOr<Schema.Struct<{
+            readonly country: Schema.NullOr<Schema.String>;
+            readonly city: Schema.NullOr<Schema.String>;
+            readonly asOrganization: Schema.NullOr<Schema.String>;
+        }>>;
+        readonly createdAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly lastSeenAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly expiresAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly decidedAt: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    }>>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"approveHostRequest", "POST", "/v1/client/host-requests/:requestId/approve", Schema.toCodecStringTree<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly hostKeyThumbprint: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, Schema.toCodecStringTree<Schema.Struct<{
+    readonly authorization: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, Schema.toCodecJson<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly status: Schema.Literals<readonly ["pending", "approved", "linked", "rejected", "cancelled", "expired"]>;
+    readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+    readonly environmentPublicKey: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly hostKeyThumbprint: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly managedTunnelsEnabled: Schema.Boolean;
+    readonly reported: Schema.Struct<{
+        readonly hostName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly platform: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly arch: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly version: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>;
+    readonly observed: Schema.NullOr<Schema.Struct<{
+        readonly country: Schema.NullOr<Schema.String>;
+        readonly city: Schema.NullOr<Schema.String>;
+        readonly asOrganization: Schema.NullOr<Schema.String>;
+    }>>;
+    readonly createdAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly lastSeenAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly expiresAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly decidedAt: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"rejectHostRequest", "POST", "/v1/client/host-requests/:requestId/reject", Schema.toCodecStringTree<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, never, Schema.toCodecStringTree<Schema.Struct<{
+    readonly authorization: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, Schema.toCodecJson<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly status: Schema.Literals<readonly ["pending", "approved", "linked", "rejected", "cancelled", "expired"]>;
+    readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+    readonly environmentPublicKey: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly hostKeyThumbprint: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly managedTunnelsEnabled: Schema.Boolean;
+    readonly reported: Schema.Struct<{
+        readonly hostName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly platform: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly arch: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly version: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>;
+    readonly observed: Schema.NullOr<Schema.Struct<{
+        readonly country: Schema.NullOr<Schema.String>;
+        readonly city: Schema.NullOr<Schema.String>;
+        readonly asOrganization: Schema.NullOr<Schema.String>;
+    }>>;
+    readonly createdAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly lastSeenAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly expiresAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly decidedAt: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayClientAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"getT3ChatLink", "GET", "/v1/client/t3chat-link", never, never, never, Schema.toCodecStringTree<Schema.Struct<{
     readonly authorization: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>>, Schema.toCodecJson<Schema.Struct<{
     readonly available: Schema.Boolean;
@@ -1790,15 +1952,17 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
         readonly platform: Schema.Struct<{
             readonly os: Schema.Literals<readonly ["darwin", "linux", "windows", "unknown"]>;
             readonly arch: Schema.Literals<readonly ["arm64", "x64", "other"]>;
-            readonly machine: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>, Schema.Unknown, never, never>>;
+            readonly machine: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Literals<readonly ["server", "cloud", "linux", "desktop", "laptop", "mac-mini", "mac-studio"]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
         }>;
         readonly serverVersion: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly orchestrationProtocolVersion: Schema.optionalKey<Schema.Int>;
         readonly databaseMigration: Schema.optionalKey<Schema.Int>;
+        readonly alwaysOn: Schema.optionalKey<Schema.Boolean>;
         readonly capabilities: Schema.Struct<{
             readonly repositoryIdentity: Schema.withDecodingDefault<Schema.Boolean, never>;
             readonly connectionProbe: Schema.optionalKey<Schema.Boolean>;
             readonly accessTokenRenewal: Schema.optionalKey<Schema.Boolean>;
+            readonly sessionKeyPairing: Schema.optionalKey<Schema.Boolean>;
             readonly attachmentUploads: Schema.optionalKey<Schema.Boolean>;
             readonly questionAttachments: Schema.optionalKey<Schema.Boolean>;
             readonly fileAttachments: Schema.optionalKey<Schema.Struct<{
@@ -1828,6 +1992,7 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
             readonly projectProviderInstanceOverrides: Schema.optionalKey<Schema.Boolean>;
             readonly threadSnooze: Schema.optionalKey<Schema.Boolean>;
             readonly threadForceStop: Schema.optionalKey<Schema.Boolean>;
+            readonly hostPressure: Schema.optionalKey<Schema.Boolean>;
             readonly environmentThemes: Schema.optionalKey<Schema.Boolean>;
             readonly usageLimitSources: Schema.optionalKey<Schema.Boolean>;
             readonly providerWorkspaceSnapshotsOnDemand: Schema.optionalKey<Schema.Boolean>;
@@ -1852,7 +2017,7 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
             readonly pullRequestStackActions: Schema.optionalKey<Schema.Boolean>;
             readonly serverSelfUpdate: Schema.optionalKey<Schema.Literals<readonly ["boot-service", "respawn", "desktop-managed"]>>;
             readonly npmReleaseLookup: Schema.optionalKey<Schema.Boolean>;
-            readonly serverInstallation: Schema.optionalKey<Schema.decodeTo<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
+            readonly serverInstallation: Schema.decodeTo<Schema.optionalKey<Schema.UndefinedOr<Schema.Union<readonly [Schema.Struct<{
                 readonly kind: Schema.Literals<readonly ["npx", "pnpm-dlx", "bunx"]>;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"npm-global">;
@@ -1861,26 +2026,31 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
                 readonly kind: Schema.Literal<"t3-launcher">;
                 readonly launcher: Schema.String;
                 readonly baseDir: Schema.String;
-            }>]>>, Schema.Unknown, never, never>>;
+            }>]>>>, Schema.optionalKey<Schema.Unknown>, never, never>;
             readonly serverSelfUpdateProgress: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateStaging: Schema.optionalKey<Schema.Boolean>;
             readonly serverUpdateThreadContinuation: Schema.optionalKey<Schema.Boolean>;
             readonly agentActivityPublishing: Schema.optionalKey<Schema.Boolean>;
             readonly projectCloneTracking: Schema.optionalKey<Schema.Boolean>;
             readonly projectOrganization: Schema.optionalKey<Schema.Boolean>;
+            readonly threadWorkspaceMoves: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileListing: Schema.optionalKey<Schema.Boolean>;
             readonly ignoredFileSearch: Schema.optionalKey<Schema.Boolean>;
             readonly environmentIcon: Schema.optionalKey<Schema.Boolean>;
+            readonly environmentName: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppUpdate: Schema.optionalKey<Schema.Boolean>;
             readonly desktopAppChannelSwitch: Schema.optionalKey<Schema.Boolean>;
             readonly commandOutputStreaming: Schema.optionalKey<Schema.Boolean>;
             readonly serverBrowser: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinks: Schema.optionalKey<Schema.Boolean>;
+            readonly threadGroups: Schema.optionalKey<Schema.Boolean>;
             readonly mcpModeLimitHeader: Schema.optionalKey<Schema.Boolean>;
             readonly linkFence: Schema.optionalKey<Schema.Boolean>;
             readonly linkThreadStream: Schema.optionalKey<Schema.Boolean>;
             readonly linkClientPairing: Schema.optionalKey<Schema.Boolean>;
             readonly linkPairingForLink: Schema.optionalKey<Schema.Boolean>;
+            readonly runScopedThreadWait: Schema.optionalKey<Schema.Boolean>;
+            readonly threadImport: Schema.optionalKey<Schema.Boolean>;
             readonly mcpApprovalCodes: Schema.optionalKey<Schema.Boolean>;
             readonly peerLinkPairingCodes: Schema.optionalKey<Schema.Boolean>;
             readonly mcpHostedApproval: Schema.optionalKey<Schema.Boolean>;
@@ -1892,8 +2062,12 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
             readonly cloudVoiceTranscription: Schema.optionalKey<Schema.Boolean>;
             readonly shellThreadFamilies: Schema.optionalKey<Schema.Boolean>;
             readonly shellOlderSettled: Schema.optionalKey<Schema.Boolean>;
+            readonly htmlPreviewTheme: Schema.optionalKey<Schema.Boolean>;
             readonly linkedThreadRefreshes: Schema.optionalKey<Schema.Boolean>;
+            readonly agentFeedback: Schema.optionalKey<Schema.Boolean>;
             readonly issueLinkedThreads: Schema.optionalKey<Schema.Boolean>;
+            readonly issueTrackerAccounts: Schema.optionalKey<Schema.Boolean>;
+            readonly wsAckWindow: Schema.optionalKey<Schema.Int>;
         }>;
     }>>;
     readonly error: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -1962,7 +2136,7 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
         readonly apnsReason: Schema.NullOr<Schema.String>;
         readonly apnsId: Schema.NullOr<Schema.String>;
     }>>;
-}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayAgentActivityPublishProofExpiredError | typeof RelayAgentActivityPublishProofInvalidError | typeof RelayInternalError>, RelayEnvironmentAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"updateLinkPreferences", "POST", "/v1/environments/:environmentId/link-preferences", Schema.toCodecStringTree<Schema.Struct<{
+}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayAgentActivityPublishProofExpiredError | typeof RelayAgentActivityPublishProofInvalidError | typeof RelayAgentActivityPublishRateLimitedError | typeof RelayInternalError>, RelayEnvironmentAuth, never> | HttpApiEndpoint.HttpApiEndpoint<"updateLinkPreferences", "POST", "/v1/environments/:environmentId/link-preferences", Schema.toCodecStringTree<Schema.Struct<{
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
 }>>, never, Schema.toCodecJson<Schema.Struct<{
     readonly holdWebhooksWhileOffline: Schema.Boolean;
@@ -1979,7 +2153,54 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
 }>>, never, never, never, Schema.toCodecJson<Schema.Struct<{
     readonly pending: Schema.Boolean;
-}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayEnvironmentAuth, never>, false> | HttpApiGroup.HttpApiGroup<"hooks", HttpApiEndpoint.HttpApiEndpoint<"forwardPost", "POST", "/v1/hooks/:endpointKey/:hookId/:token", Schema.toCodecStringTree<Schema.Struct<{
+}>>, Schema.toCodecJson<typeof RelayAuthInvalidError | typeof RelayInternalError>, RelayEnvironmentAuth, never>, false> | HttpApiGroup.HttpApiGroup<"hostEnrollment", HttpApiEndpoint.HttpApiEndpoint<"createHostRequest", "POST", "/v1/host-requests", never, never, Schema.toCodecJson<Schema.Struct<{
+    readonly proof: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly status: Schema.Literals<readonly ["pending", "approved", "linked", "rejected", "cancelled", "expired"]>;
+    readonly expiresAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly challenge: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayInternalError>, never, never> | HttpApiEndpoint.HttpApiEndpoint<"pollHostRequest", "POST", "/v1/host-requests/:requestId/poll", Schema.toCodecStringTree<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly proof: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly status: Schema.Literals<readonly ["pending", "approved", "linked", "rejected", "cancelled", "expired"]>;
+    readonly expiresAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly challenge: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayInternalError>, never, never> | HttpApiEndpoint.HttpApiEndpoint<"cancelHostRequest", "POST", "/v1/host-requests/:requestId/cancel", Schema.toCodecStringTree<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly proof: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly status: Schema.Literals<readonly ["pending", "approved", "linked", "rejected", "cancelled", "expired"]>;
+    readonly expiresAt: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly challenge: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayInternalError>, never, never> | HttpApiEndpoint.HttpApiEndpoint<"linkHostRequest", "POST", "/v1/host-requests/:requestId/link", Schema.toCodecStringTree<Schema.Struct<{
+    readonly requestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly proof: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, never, Schema.toCodecJson<Schema.Struct<{
+    readonly ok: Schema.Boolean;
+    readonly cloudUserId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+    readonly endpoint: Schema.Struct<{
+        readonly httpBaseUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly wsBaseUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly providerKind: Schema.Literals<readonly ["manual", "cloudflare_tunnel", "t3_relay"]>;
+    }>;
+    readonly endpointRuntime: Schema.NullOr<Schema.Struct<{
+        readonly providerKind: Schema.Literals<readonly ["manual", "cloudflare_tunnel", "t3_relay"]>;
+        readonly connectorToken: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly tunnelId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly tunnelName: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    }>>;
+    readonly relayIssuer: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly environmentCredential: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly cloudMintPublicKey: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+}>>, Schema.toCodecJson<typeof RelayHostRequestInvalidError | typeof RelayHostRequestNotFoundError | typeof RelayHostRequestConflictError | typeof RelayHostRequestRateLimitedError | typeof RelayAuthInvalidError | typeof RelayEnvironmentLinkProofExpiredError | typeof RelayEnvironmentLinkProofInvalidError | typeof RelayEnvironmentLinkFailedError | typeof RelayEnvironmentLinkUnavailableError | typeof RelayEnvironmentLinkLimitExceededError | typeof RelayInternalError>, never, never>, false> | HttpApiGroup.HttpApiGroup<"hooks", HttpApiEndpoint.HttpApiEndpoint<"forwardPost", "POST", "/v1/hooks/:endpointKey/:hookId/:token", Schema.toCodecStringTree<Schema.Struct<{
     readonly endpointKey: Schema.String;
     readonly hookId: Schema.String;
     readonly token: Schema.String;
@@ -1998,6 +2219,5 @@ export declare const RelayApi: HttpApi.HttpApi<"RelayApi", HttpApiGroup.HttpApiG
 }>>, never, never, never, Schema.toCodecJson<HttpApiSchema.NoContent>, never, never, never>, false> | HttpApiGroup.HttpApiGroup<"mobileTelemetry", HttpApiEndpoint.HttpApiEndpoint<"ingest", "POST", "/v1/mobile/observe/:projectId/v1/:signal", Schema.toCodecStringTree<Schema.Struct<{
     readonly projectId: Schema.String;
     readonly signal: Schema.Literals<readonly ["logs", "metrics", "traces"]>;
-}>>, never, never, never, Schema.toCodecJson<HttpApiSchema.NoContent>, never, never, never>, false>>;
+}>>, never, never, never, Schema.toCodecJson<HttpApiSchema.NoContent>, never, never, never>, false> | HttpApiGroup.HttpApiGroup<"accountWebhooks", HttpApiEndpoint.HttpApiEndpoint<"clerk", "POST", "/v1/webhooks/clerk", never, never, never, never, Schema.toCodecJson<HttpApiSchema.NoContent>, never, never, never>, false>>;
 export type RelayApi = typeof RelayApi;
-export {};

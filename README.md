@@ -4,13 +4,14 @@ Native React + Effect/Schema plugin bringing [RivetHub](https://rivethub.io) loc
 
 ## Features
 
-- **Native `/memory` workspace**: Today & Review queue, Unified Search, Library (Sessions with Summary Tree + Transcript + lazy tool output, Topics, Entities), and **Shared** (Hub Spaces + in-root 6-step Send & 3-step Receive overlays supporting `rivethub.cloud`, self-hosted enterprise clouds, and internal Team servers).
+- **The full RivetHub app at `/memory`**: every page of RivetHub's own web app (Today, Review, Sessions, Topics, Entities, Search, Shared, Share, Receive, Stats, Guide, Settings) runs as native React inside T3. It follows T3's light or dark appearance and T3's Back and Forward.
 - **Thread Memory side panel**: Project-scoped context recall, one-click **Insert into Composer**, **Resume / Continue in T3**, and **Share Thread**.
-- **Settings -> Memory**: Local `rh` node status & lifecycle controls, harness integration setup with dry-run diff preview, share keys, and share servers.
+- **Settings -> Memory**: opens RivetHub's settings. When the local `rh` node is missing or stopped, the page offers to install or start it.
 - **Security by construction**:
   - Loopback-only SSRF guard (`127.0.0.1` connect with pinned TLS `holder.cert.pem` + `timingSafeEqual` leaf digest check).
   - Hardened `local-owner.token` load (`O_NOFOLLOW` + `fstat` mode `0o077` check), in-memory session cookie + `X-RH-CSRF` jar.
-  - Sensitive/mutation/sharing commands require `access: "owner-ui"` (blocking MCP/guest callers before schema decode) plus single-use step-up confirmation challenges (`t3.prepareAction` / `t3.confirmAction`).
+  - The app reaches the node only through the owner-only `rh.request` command, which admits the API families its client uses and never `/api/auth`. Cookies, CSRF and owner tokens stay on the T3 server. These requests rely on the app's own confirmations, not on the step-up challenges below.
+  - Other sensitive/mutation/sharing commands require `access: "owner-ui"` (blocking MCP/guest callers before schema decode) plus single-use step-up confirmation challenges (`t3.prepareAction` / `t3.confirmAction`).
   - Zero browser storage (`localStorage`/`sessionStorage`/`indexedDB`) or query caching in `src/core/share/`.
 
 ## Requirements
@@ -42,3 +43,11 @@ To refresh the vendored T3 plugin SDK type snapshot from a local `t3code` checko
 ```bash
 T3CODE_DIR=/home/phil/work/t3code pnpm sync-sdk
 ```
+
+To refresh the vendored RivetHub app (Apache-2.0, in `vendor/rivethub-app`) from a local `rivethub-app` checkout:
+
+```bash
+RIVETHUB_APP_DIR=/home/phil/work/rivethub-app pnpm sync:rivethub-app
+```
+
+`src/adapters/rivethub-web/replacements` holds the few modules that T3 needs to differ. After a sync, a changed hash under `replaced` in `vendor/rivethub-app/SOURCE.json` means that replacement needs a look.

@@ -1,6 +1,8 @@
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
+import { findForbiddenWebCode } from "./rivethub-web.mjs";
+
 const REPO_ROOT = NodePath.resolve(import.meta.dirname, "..");
 
 async function walkFiles(dir) {
@@ -42,6 +44,15 @@ for (const file of [...srcFiles, ...testFiles, ...scriptFiles]) {
     if (/from\s+["']react-dom(?:\/[^"']*)?["']/.test(text)) {
       violations.push(`${rel}: forbidden react-dom import (not in T3 web host runtime)`);
     }
+    if (/\bcreatePortal\b|<webview\b/.test(text)) {
+      violations.push(`${rel}: forbidden portal or webview`);
+    }
+    if (/(?:localStorage|sessionStorage)[^\n]*(?:csrf|token|code)/i.test(text)) {
+      violations.push(`${rel}: credentials and share codes must not enter browser storage`);
+    }
+    if (/document\.(?:documentElement|body)\.(?:dataset|classList|className|style|setAttribute)/.test(text)) {
+      violations.push(`${rel}: the plugin must not read or change T3's document theme or classes`);
+    }
     if (/from\s+["'][^"']*queryCache[^"']*["']/.test(text) && rel.startsWith("src/core/share/")) {
       violations.push(`${rel}: share state machines must not import query cache`);
     }
@@ -72,6 +83,18 @@ for (const file of [...srcFiles, ...testFiles, ...scriptFiles]) {
   }
 }
 
+// Vendored files are upstream's own style. Only what would break the T3 host is checked there.
+const vendorFiles = await walkFiles(NodePath.join(REPO_ROOT, "vendor", "rivethub-app"));
+if (vendorFiles.length === 0) violations.push("vendor/rivethub-app: missing, run pnpm sync:rivethub-app");
+for (const file of vendorFiles) {
+  if (/react-dom|createPortal|<webview\b/.test(await NodeFSP.readFile(file, "utf8"))) {
+    violations.push(`${NodePath.relative(REPO_ROOT, file)}: needs a replacement in src/adapters/rivethub-web/replacements`);
+  }
+}
+
+const builtWeb = await NodeFSP.readFile(NodePath.join(REPO_ROOT, "dist/plugin/web.js"), "utf8").catch(() => "");
+for (const name of findForbiddenWebCode(builtWeb)) violations.push(`dist/plugin/web.js: contains ${name}`);
+
 if (violations.length > 0) {
   console.error("Structural lint violations found:");
   for (const item of violations) {
@@ -80,4 +103,4 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log(`Structural lint passed (${srcFiles.length + testFiles.length + scriptFiles.length} files checked).`);
+console.log(`Structural lint passed (${srcFiles.length + testFiles.length + scriptFiles.length} files checked, ${vendorFiles.length} vendored).`);

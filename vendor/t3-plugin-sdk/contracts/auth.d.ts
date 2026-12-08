@@ -599,6 +599,11 @@ export type AuthRevokeConnectDeviceResult = typeof AuthRevokeConnectDeviceResult
 export declare const AuthCreatePairingCredentialInput: Schema.Union<readonly [Schema.Struct<{
     readonly access: Schema.optionalKey<Schema.Literals<readonly ["read-only", "approval-required", "auto-accept-edits", "auto", "full-access"]>>;
     readonly purpose: Schema.optionalKey<Schema.Undefined>;
+    /**
+     * Only a proof from the requesting session's own DPoP key can redeem the code, so a code
+     * read off a plain-HTTP network is useless to anyone else. Hosts advertise `sessionKeyPairing`.
+     */
+    readonly bindToSessionKey: Schema.optionalKey<Schema.Literal<true>>;
     readonly label: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     readonly scopes: Schema.optionalKey<Schema.$Array<Schema.Literals<("orchestration:read" | "orchestration:operate" | "settings:write" | "providers:manage" | "environment:maintain" | "preview:operate" | "diagnostics:read" | "terminal:read" | "terminal:operate" | "source-control:write" | "filesystem:read" | "filesystem:write" | "access:read" | "access:write" | "relay:read" | "relay:write" | "relay:configure")[]>>>;
 }>, Schema.Struct<{
@@ -621,6 +626,8 @@ export declare const AuthSessionState: Schema.Struct<{
     readonly scopes: Schema.optionalKey<Schema.$Array<Schema.Literals<readonly ["orchestration:read", "orchestration:operate", "settings:write", "providers:manage", "environment:maintain", "preview:operate", "diagnostics:read", "terminal:read", "terminal:operate", "filesystem:read", "filesystem:write", "review:write", "source-control:write", "access:read", "access:write", "relay:read", "relay:write", "relay:configure"]>>>;
     readonly permissions: Schema.optionalKey<ForwardCompatibleArray<Schema.Literals<readonly ["orchestration:read", "orchestration:operate", "settings:write", "providers:manage", "environment:maintain", "preview:operate", "diagnostics:read", "terminal:read", "terminal:operate", "filesystem:read", "filesystem:write", "review:write", "source-control:write", "access:read", "access:write", "relay:read", "relay:write", "relay:configure"]>>>;
     readonly sessionMethod: Schema.optionalKey<Schema.Literals<readonly ["browser-session-cookie", "bearer-access-token", "dpop-access-token"]>>;
+    /** This client's own session, so it can tell what it did from what another client did. */
+    readonly sessionId: Schema.optionalKey<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "AuthSessionId">>;
     readonly expiresAt: Schema.optionalKey<Schema.DateTimeUtc>;
 }>;
 export type AuthSessionState = typeof AuthSessionState.Type;
@@ -637,6 +644,7 @@ export declare const AuthMcpAuthorizationServerMetadata: Schema.Struct<{
     readonly authorization_endpoint: Schema.String;
     readonly token_endpoint: Schema.String;
     readonly registration_endpoint: Schema.String;
+    readonly revocation_endpoint: Schema.optionalKey<Schema.String>;
     readonly response_types_supported: Schema.$Array<Schema.Literal<"code">>;
     readonly grant_types_supported: Schema.$Array<Schema.Literal<"authorization_code">>;
     readonly code_challenge_methods_supported: Schema.$Array<Schema.Literal<"S256">>;
@@ -746,6 +754,12 @@ export declare const AuthMcpTokenRequest: Schema.Struct<{
     readonly resource: Schema.optionalKey<Schema.String>;
 }>;
 export type AuthMcpTokenRequest = typeof AuthMcpTokenRequest.Type;
+/** RFC 7009: the holder of an access token ends its session. */
+export declare const AuthMcpRevokeRequest: Schema.Struct<{
+    readonly token: Schema.optionalKey<Schema.RedactedFromValue<Schema.String>>;
+    readonly token_type_hint: Schema.optionalKey<Schema.String>;
+}>;
+export type AuthMcpRevokeRequest = typeof AuthMcpRevokeRequest.Type;
 export declare const AuthMcpTokenResult: Schema.Struct<{
     readonly access_token: Schema.String;
     readonly token_type: Schema.Literal<"Bearer">;

@@ -1,5 +1,5 @@
 import type { OrchestrationV2HistoricalMessage } from "@t3tools/contracts";
-import { CheckpointId, MessageId, ModelSelection, NodeId, OrchestrationV2AppThread, OrchestrationV2ConversationMessage, OrchestrationV2ProviderSession, OrchestrationV2ProviderCapabilities, OrchestrationV2ProviderThread, OrchestrationV2ProviderTurn, OrchestrationV2RuntimeRequest, OrchestrationV2Subagent, ProviderApprovalDecision, ProviderDriverKind, ProviderInstanceId, ProviderMcpSignInError, ProviderUserInputAnswers, ProviderSessionId, ProviderTurnId, RuntimeRequestId, RunAttemptId, RunId, ThreadId } from "@t3tools/contracts";
+import { type AgentFeedbackMode, CheckpointId, MessageId, ModelSelection, NodeId, OrchestrationV2AppThread, OrchestrationV2ConversationMessage, OrchestrationV2ProviderSession, OrchestrationV2ProviderCapabilities, OrchestrationV2ProviderThread, OrchestrationV2ProviderTurn, OrchestrationV2RuntimeRequest, OrchestrationV2Subagent, ProviderApprovalDecision, ProviderDriverKind, ProviderInstanceId, ProviderMcpSignInError, ProviderUserInputAnswers, ProviderSessionId, ProviderThreadId, ProviderTurnId, RuntimeRequestId, RunAttemptId, RunId, ThreadId } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";
@@ -115,7 +115,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>;
         readonly runtimeMode: Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>;
         readonly interactionMode: Schema.Literals<readonly ["default", "plan"]>;
@@ -236,17 +242,61 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly sessionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly label: Schema.String;
             readonly access: Schema.optional<Schema.Literals<readonly ["read-only", "approval-required", "auto-accept-edits", "auto", "full-access"]>>;
+            readonly adopted: Schema.optional<Schema.Literal<true>>;
         }>>;
         readonly delegatedFrom: Schema.optional<Schema.Struct<{
             readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
             readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
             readonly title: Schema.String;
         }>>;
+        readonly workflowRun: Schema.optional<Schema.Struct<{
+            readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+            readonly runId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly workflow: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly step: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>;
+        readonly handoff: Schema.optional<Schema.Union<readonly [Schema.Struct<{
+            readonly state: Schema.Literal<"pending">;
+            readonly handoffId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+            readonly label: Schema.String;
+            readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+            readonly continuationPrompt: Schema.optional<Schema.String>;
+            readonly acceptedAt: Schema.optional<Schema.String>;
+        }>, Schema.Struct<{
+            readonly state: Schema.Literal<"departing">;
+            readonly handoffId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+            readonly label: Schema.String;
+            readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+            readonly continuationPrompt: Schema.optional<Schema.String>;
+            readonly confirmingImport: Schema.optionalKey<Schema.Literal<true>>;
+            readonly sentBundle: Schema.optionalKey<Schema.Struct<{
+                readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly branch: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly tip: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly snapshot: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>>;
+        }>, Schema.Struct<{
+            readonly state: Schema.Literal<"departed">;
+            readonly handoffId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+            readonly label: Schema.String;
+            readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+        }>, Schema.Struct<{
+            readonly state: Schema.Literal<"failed">;
+            readonly handoffId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+            readonly label: Schema.String;
+            readonly lastError: Schema.String;
+        }>]>>;
+        readonly movedSubagentBranches: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
         readonly lineage: Schema.Struct<{
             readonly parentThreadId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
             readonly relationshipToParent: Schema.NullOr<Schema.Literals<readonly ["fork", "subagent"]>>;
             readonly rootThreadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
             readonly sideChat: Schema.optional<Schema.Boolean>;
+            readonly workflowStep: Schema.optional<Schema.Boolean>;
         }>;
         readonly forkedFrom: Schema.NullOr<Schema.Union<readonly [Schema.Struct<{
             readonly type: Schema.Literal<"run">;
@@ -336,10 +386,20 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
         readonly autoSettleDisabledAt: Schema.optional<Schema.NullOr<Schema.DateTimeUtc>>;
         readonly pinOrderKey: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
         readonly activeOrderKey: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
+        readonly activeOrderAt: Schema.optional<Schema.NullOr<Schema.DateTimeUtc>>;
         readonly tags: Schema.optional<Schema.middlewareDecoding<Schema.$Array<Schema.String>, never>>;
+        readonly group: Schema.optional<Schema.NullOr<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>>;
+        readonly toolOverrides: Schema.optional<Schema.Struct<{
+            readonly mcpServers: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean>>;
+            readonly skills: Schema.optionalKey<Schema.$Record<Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean>>;
+        }>>;
         readonly lastVisitedAt: Schema.withDecodingDefault<Schema.NullOr<Schema.DateTimeUtc>, never>;
         readonly opens: Schema.optional<Schema.middlewareDecoding<Schema.NullOr<Schema.Struct<{
             readonly openedAt: Schema.Finite;
+            readonly scoredAt: Schema.optional<Schema.Finite>;
             readonly score: Schema.Finite;
             readonly picks: Schema.$Array<Schema.Struct<{
                 readonly query: Schema.String;
@@ -485,6 +545,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly key: Schema.String;
             readonly text: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>>, never>;
+        readonly startupPhase: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly startupPhaseThreadId: Schema.optionalKey<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
         readonly createdAt: Schema.DateTimeUtc;
         readonly updatedAt: Schema.DateTimeUtc;
         readonly lastError: Schema.NullOr<Schema.String>;
@@ -535,6 +597,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.Struct<{
             readonly kind: Schema.Literal<"command">;
             readonly command: Schema.optional<Schema.String>;
@@ -546,6 +610,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.Struct<{
             readonly kind: Schema.Literal<"monitor">;
             readonly command: Schema.optional<Schema.String>;
@@ -557,6 +623,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.Struct<{
             readonly kind: Schema.Literal<"background_task">;
             readonly command: Schema.optional<Schema.String>;
@@ -568,6 +636,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.decodeTo<Schema.Union<readonly [Schema.Struct<{
             readonly kind: Schema.Literal<"subagent">;
             readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
@@ -581,6 +651,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.Struct<{
             readonly kind: Schema.Literal<"command">;
             readonly command: Schema.optional<Schema.String>;
@@ -592,6 +664,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.Struct<{
             readonly kind: Schema.Literal<"monitor">;
             readonly command: Schema.optional<Schema.String>;
@@ -603,6 +677,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, Schema.Struct<{
             readonly kind: Schema.Literal<"background_task">;
             readonly command: Schema.optional<Schema.String>;
@@ -614,6 +690,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>]>, Schema.Struct<{
             readonly kind: Schema.optional<Schema.String>;
             readonly command: Schema.optional<Schema.String>;
@@ -625,6 +703,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly awaited: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+            readonly needsUserActionAt: Schema.optional<Schema.String>;
         }>, never, never>]>>>, never>;
         readonly contextUsage: Schema.withDecodingDefault<Schema.optional<Schema.NullOr<Schema.Struct<{
             readonly usedTokens: Schema.Int;
@@ -664,7 +744,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly provider: Schema.optional<Schema.Unknown>;
                 readonly instanceId: Schema.optional<Schema.Unknown>;
                 readonly model: Schema.Unknown;
-                readonly options: Schema.optional<Schema.Unknown>;
+                readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+                }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+                }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
             }>, never, never>>;
             readonly title: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
             readonly updatedAt: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
@@ -674,10 +760,12 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly bytesUsed: Schema.Int;
                 readonly pagesUsed: Schema.Int;
             }>>;
+            readonly claudeDeliveredAppContext: Schema.optional<Schema.$Record<Schema.String, Schema.String>>;
         }>>>, never>;
         readonly goal: Schema.withDecodingDefault<Schema.optional<Schema.NullOr<Schema.Struct<{
             readonly objective: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly status: Schema.Literals<readonly ["active", "paused", "blocked", "usage_limited", "budget_limited", "complete"]>;
+            readonly resumeOnWake: Schema.optional<Schema.Literal<true>>;
             readonly tokensUsed: Schema.optional<Schema.Int>;
             readonly tokenBudget: Schema.optional<Schema.NullOr<Schema.Int>>;
             readonly timeUsedSeconds: Schema.optional<Schema.Int>;
@@ -692,6 +780,17 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     /** Persist idle background snapshots before a run subscriber exists. */
     readonly sessionScoped: Schema.optional<Schema.Boolean>;
     readonly retainedNativeTurnIds: Schema.optional<Schema.$Array<Schema.String>>;
+}>, Schema.Struct<{
+    readonly type: Schema.Literal<"thread_model_selection.updated">;
+    readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+    readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+    readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+    /** Applies only where the thread still holds `from`, so newer user picks win. */
+    readonly changes: Schema.$Array<Schema.Struct<{
+        readonly id: Schema.String;
+        readonly from: Schema.String;
+        readonly to: Schema.String;
+    }>>;
 }>, Schema.Struct<{
     readonly type: Schema.Literal<"provider_turn.updated">;
     readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
@@ -763,6 +862,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             }>>;
         }>]>>;
         readonly model: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly promptDropped: Schema.optional<Schema.Literal<true>>;
     }>;
     /** Questions the adapter keeps open after this turn ends; the rest of the turn's are dismissed. */
     readonly retainedRuntimeRequestIds: Schema.optional<Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RuntimeRequestId">>>;
@@ -839,7 +939,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>;
         readonly executedModel: Schema.optional<Schema.String>;
         readonly completionWake: Schema.optional<Schema.Literals<readonly ["always", "settled_only"]>>;
@@ -1029,9 +1135,9 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly label: Schema.String;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"review-comment">;
-                readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly sectionId: Schema.NonEmptyString;
                 readonly sectionTitle: Schema.String;
-                readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly filePath: Schema.NonEmptyString;
                 readonly startIndex: Schema.Int;
                 readonly endIndex: Schema.Int;
                 readonly rangeLabel: Schema.String;
@@ -1052,7 +1158,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly label: Schema.String;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"mention">;
-                readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly path: Schema.NonEmptyString;
                 readonly version: Schema.Literal<1>;
                 readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
                 readonly label: Schema.String;
@@ -1264,6 +1370,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             }>]>, Schema.Struct<{
                 readonly kind: Schema.optional<Schema.String>;
             }>, never, never>]>;
+            readonly sourceRunId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
             readonly outcome: Schema.Literals<readonly ["completed", "failed", "cancelled", "updated", "unknown"]>;
             readonly summary: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly detail: Schema.optional<Schema.String>;
@@ -1273,6 +1380,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     readonly type: Schema.Literal<"turn_item.updated">;
     readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
     readonly turnItem: Schema.Union<readonly [Schema.Struct<{
+        readonly detailTruncated: Schema.optional<Schema.Boolean>;
         readonly source: Schema.Union<readonly [Schema.Struct<{
             readonly kind: Schema.Literal<"delegated_task">;
             readonly taskIds: Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "NodeId">>;
@@ -1376,6 +1484,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
         }>]>, Schema.Struct<{
             readonly kind: Schema.optional<Schema.String>;
         }>, never, never>]>;
+        readonly sourceRunId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
         readonly outcome: Schema.Literals<readonly ["completed", "failed", "cancelled", "updated", "unknown"]>;
         readonly summary: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly detail: Schema.optional<Schema.String>;
@@ -1384,6 +1493,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -1572,9 +1682,9 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly label: Schema.String;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"review-comment">;
-                readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly sectionId: Schema.NonEmptyString;
                 readonly sectionTitle: Schema.String;
-                readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly filePath: Schema.NonEmptyString;
                 readonly startIndex: Schema.Int;
                 readonly endIndex: Schema.Int;
                 readonly rangeLabel: Schema.String;
@@ -1595,7 +1705,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly label: Schema.String;
             }>, Schema.Struct<{
                 readonly kind: Schema.Literal<"mention">;
-                readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly path: Schema.NonEmptyString;
                 readonly version: Schema.Literal<1>;
                 readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
                 readonly label: Schema.String;
@@ -1708,7 +1818,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly provider: Schema.optional<Schema.Unknown>;
                 readonly instanceId: Schema.optional<Schema.Unknown>;
                 readonly model: Schema.Unknown;
-                readonly options: Schema.optional<Schema.Unknown>;
+                readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+                }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+                }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
             }>, never, never>;
             readonly to: Schema.decodeTo<Schema.Struct<{
                 readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
@@ -1724,7 +1840,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly provider: Schema.optional<Schema.Unknown>;
                 readonly instanceId: Schema.optional<Schema.Unknown>;
                 readonly model: Schema.Unknown;
-                readonly options: Schema.optional<Schema.Unknown>;
+                readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+                }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                    readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                    readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+                }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
             }>, never, never>;
         }>>;
         readonly createdBy: Schema.Literals<readonly ["user", "agent", "system"]>;
@@ -1733,6 +1855,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -1792,6 +1915,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     }>, Schema.Struct<{
         readonly type: Schema.Literal<"assistant_message">;
         readonly phase: Schema.optional<Schema.Literals<readonly ["commentary", "partial_answer", "final_answer"]>>;
+        readonly delivery: Schema.optional<Schema.Literal<"async">>;
         readonly messageId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "MessageId">;
         readonly text: Schema.String;
         readonly textOmitted: Schema.optionalKey<Schema.Literal<true>>;
@@ -1843,6 +1967,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -1902,11 +2027,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     }>, Schema.Struct<{
         readonly type: Schema.Literal<"reasoning">;
         readonly text: Schema.String;
+        readonly textOmitted: Schema.optionalKey<Schema.Literal<true>>;
         readonly streaming: Schema.Boolean;
         readonly deferredWork: Schema.optionalKey<Schema.Struct<{
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -1972,6 +2099,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2043,6 +2171,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2113,6 +2242,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
                 readonly preview: Schema.optional<Schema.String>;
             }>>;
             readonly multiSelect: Schema.optional<Schema.Boolean>;
+            readonly minSelections: Schema.optional<Schema.Int>;
             readonly allowCustomAnswer: Schema.optional<Schema.Boolean>;
             readonly initialAnswer: Schema.optional<Schema.String>;
             readonly required: Schema.optional<Schema.Boolean>;
@@ -2164,6 +2294,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2239,6 +2370,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2308,6 +2440,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2368,7 +2501,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
         readonly type: Schema.Literal<"file_search">;
         readonly pattern: Schema.optional<Schema.String>;
         readonly results: Schema.optional<Schema.$Array<Schema.Struct<{
-            readonly fileName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly fileName: Schema.NonEmptyString;
             readonly line: Schema.optional<Schema.Int>;
             readonly column: Schema.optional<Schema.Int>;
             readonly preview: Schema.optional<Schema.String>;
@@ -2377,6 +2510,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2445,6 +2579,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2509,6 +2644,14 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
         readonly reason: Schema.optional<Schema.String>;
         readonly fullAccessOverride: Schema.optional<Schema.Literals<readonly ["ask_rule", "provider_check"]>>;
         readonly appName: Schema.optional<Schema.String>;
+        readonly pushHooks: Schema.optional<Schema.Struct<{
+            readonly branch: Schema.String;
+            readonly files: Schema.$Array<Schema.String>;
+            readonly commands: Schema.$Array<Schema.Struct<{
+                readonly name: Schema.String;
+                readonly command: Schema.String;
+            }>>;
+        }>>;
         readonly options: Schema.optional<Schema.$Array<Schema.Struct<{
             readonly decision: Schema.Literals<readonly ["accept", "acceptForSession", "acceptAlways", "decline", "cancel"]>;
             readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -2518,6 +2661,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2594,6 +2738,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2658,6 +2803,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2721,6 +2867,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2783,11 +2930,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
         readonly level: Schema.optional<Schema.Literals<readonly ["info", "warning", "error"]>>;
         readonly mcpSignIn: Schema.optional<Schema.Struct<{
             readonly server: Schema.String;
+            readonly requested: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly deferredWork: Schema.optionalKey<Schema.Struct<{
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2852,6 +3001,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly code: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly retryable: Schema.NullOr<Schema.Boolean>;
             readonly resetAt: Schema.optional<Schema.NullOr<Schema.String>>;
+            readonly verificationUrl: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         }>;
         readonly retry: Schema.optional<Schema.Struct<{
             readonly attempt: Schema.Int;
@@ -2862,6 +3012,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -2928,6 +3079,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3005,7 +3157,13 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>>;
         readonly toModel: Schema.optional<Schema.String>;
         readonly strategy: Schema.Literals<readonly ["delta_since_target_last_seen", "fork_delta_summary", "full_thread_summary", "checkpoint_summary", "manual_context"]>;
@@ -3014,6 +3172,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3090,6 +3249,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3155,6 +3315,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3229,6 +3390,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3302,6 +3464,176 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
+        }>>;
+        readonly toolNonExecutionKind: Schema.optional<Schema.String>;
+        readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
+        readonly toolIcon: Schema.optional<Schema.Union<readonly [Schema.TaggedStruct<"website", {
+            readonly pageUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly faviconUrl: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly faviconUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        }>, Schema.TaggedStruct<"native-app", {
+            readonly app: Schema.Union<readonly [Schema.TaggedStruct<"app-id", {
+                readonly appId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>, Schema.TaggedStruct<"display-name", {
+                readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>]>;
+        }>, Schema.TaggedStruct<"themed-logo", {
+            readonly logoUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly logoUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        }>]>>;
+        readonly toolSource: Schema.optional<Schema.Struct<{
+            readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly kind: Schema.Literals<readonly ["browser", "computer", "integration"]>;
+            readonly icon: Schema.optional<Schema.Union<readonly [Schema.TaggedStruct<"website", {
+                readonly pageUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly faviconUrl: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly faviconUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            }>, Schema.TaggedStruct<"native-app", {
+                readonly app: Schema.Union<readonly [Schema.TaggedStruct<"app-id", {
+                    readonly appId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>, Schema.TaggedStruct<"display-name", {
+                    readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>]>;
+            }>, Schema.TaggedStruct<"themed-logo", {
+                readonly logoUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly logoUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            }>]>>;
+        }>>;
+        readonly id: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
+        readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+        readonly runId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly nodeId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "NodeId">>;
+        readonly providerThreadId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderThreadId">>;
+        readonly providerTurnId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderTurnId">>;
+        readonly nativeItemRef: Schema.NullOr<Schema.Struct<{
+            readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+            readonly nativeId: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly strength: Schema.Literals<readonly ["strong", "weak", "none"]>;
+            readonly fingerprint: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly ordinal: Schema.optional<Schema.Int>;
+        }>>;
+        readonly parentItemId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly ordinal: Schema.Int;
+        readonly status: Schema.Literals<readonly ["idle", "pending", "running", "waiting", "completed", "failed", "cancelled", "interrupted"]>;
+        readonly title: Schema.NullOr<Schema.String>;
+        readonly startedAt: Schema.NullOr<Schema.DateTimeUtc>;
+        readonly completedAt: Schema.NullOr<Schema.DateTimeUtc>;
+        readonly updatedAt: Schema.DateTimeUtc;
+    }>, Schema.Struct<{
+        readonly type: Schema.Literal<"feedback_request">;
+        readonly preview: Schema.Struct<{
+            readonly kind: Schema.Literals<readonly ["bug", "confusing", "missing_capability", "wrong_docs", "other"]>;
+            readonly subject: Schema.String;
+            readonly expected: Schema.String;
+            readonly actual: Schema.String;
+            readonly workaround: Schema.String;
+            readonly trace: Schema.NullOr<Schema.Struct<{
+                readonly turns: Schema.Int;
+                readonly textTurns: Schema.Int;
+                readonly truncated: Schema.Boolean;
+                readonly entries: Schema.$Array<Schema.Struct<{
+                    readonly turn: Schema.Int;
+                    readonly type: Schema.Literals<readonly ["user", "assistant", "tool"]>;
+                    readonly tool: Schema.optionalKey<Schema.String>;
+                    readonly outcome: Schema.optionalKey<Schema.Literals<readonly ["ok", "error", "unfinished"]>>;
+                    readonly durationMs: Schema.optionalKey<Schema.Int>;
+                    readonly length: Schema.optionalKey<Schema.Int>;
+                    readonly text: Schema.optionalKey<Schema.String>;
+                }>>;
+            }>>;
+        }>;
+        readonly conversationTrace: Schema.optionalKey<Schema.Struct<{
+            readonly turns: Schema.Int;
+            readonly textTurns: Schema.Int;
+            readonly truncated: Schema.Boolean;
+            readonly entries: Schema.$Array<Schema.Struct<{
+                readonly turn: Schema.Int;
+                readonly type: Schema.Literals<readonly ["user", "assistant", "tool"]>;
+                readonly tool: Schema.optionalKey<Schema.String>;
+                readonly outcome: Schema.optionalKey<Schema.Literals<readonly ["ok", "error", "unfinished"]>>;
+                readonly durationMs: Schema.optionalKey<Schema.Int>;
+                readonly length: Schema.optionalKey<Schema.Int>;
+                readonly text: Schema.optionalKey<Schema.String>;
+            }>>;
+        }>>;
+        readonly feedbackStatus: Schema.Literals<readonly ["pending", "sent", "declined", "cancelled"]>;
+        readonly deferredWork: Schema.optionalKey<Schema.Struct<{
+            readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly itemCount: Schema.Int;
+            readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
+        }>>;
+        readonly toolNonExecutionKind: Schema.optional<Schema.String>;
+        readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
+        readonly toolIcon: Schema.optional<Schema.Union<readonly [Schema.TaggedStruct<"website", {
+            readonly pageUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly faviconUrl: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly faviconUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        }>, Schema.TaggedStruct<"native-app", {
+            readonly app: Schema.Union<readonly [Schema.TaggedStruct<"app-id", {
+                readonly appId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>, Schema.TaggedStruct<"display-name", {
+                readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            }>]>;
+        }>, Schema.TaggedStruct<"themed-logo", {
+            readonly logoUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly logoUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        }>]>>;
+        readonly toolSource: Schema.optional<Schema.Struct<{
+            readonly key: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly kind: Schema.Literals<readonly ["browser", "computer", "integration"]>;
+            readonly icon: Schema.optional<Schema.Union<readonly [Schema.TaggedStruct<"website", {
+                readonly pageUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly faviconUrl: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+                readonly faviconUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            }>, Schema.TaggedStruct<"native-app", {
+                readonly app: Schema.Union<readonly [Schema.TaggedStruct<"app-id", {
+                    readonly appId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>, Schema.TaggedStruct<"display-name", {
+                    readonly displayName: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                }>]>;
+            }>, Schema.TaggedStruct<"themed-logo", {
+                readonly logoUrl: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly logoUrlDark: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            }>]>>;
+        }>>;
+        readonly id: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">;
+        readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+        readonly runId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly nodeId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "NodeId">>;
+        readonly providerThreadId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderThreadId">>;
+        readonly providerTurnId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderTurnId">>;
+        readonly nativeItemRef: Schema.NullOr<Schema.Struct<{
+            readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+            readonly nativeId: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly strength: Schema.Literals<readonly ["strong", "weak", "none"]>;
+            readonly fingerprint: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+            readonly ordinal: Schema.optional<Schema.Int>;
+        }>>;
+        readonly parentItemId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly ordinal: Schema.Int;
+        readonly status: Schema.Literals<readonly ["idle", "pending", "running", "waiting", "completed", "failed", "cancelled", "interrupted"]>;
+        readonly title: Schema.NullOr<Schema.String>;
+        readonly startedAt: Schema.NullOr<Schema.DateTimeUtc>;
+        readonly completedAt: Schema.NullOr<Schema.DateTimeUtc>;
+        readonly updatedAt: Schema.DateTimeUtc;
+    }>, Schema.Struct<{
+        readonly type: Schema.Literal<"handoff_request">;
+        readonly environmentId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+        readonly label: Schema.optional<Schema.String>;
+        readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+        readonly continuationPrompt: Schema.optional<Schema.String>;
+        readonly handoffStatus: Schema.Literals<readonly ["pending", "accepted", "declined", "cancelled"]>;
+        readonly acceptedEnvironmentId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+        readonly acceptedLabel: Schema.optional<Schema.String>;
+        readonly deferredWork: Schema.optionalKey<Schema.Struct<{
+            readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly itemCount: Schema.Int;
+            readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3383,6 +3715,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3450,6 +3783,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
             readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly itemCount: Schema.Int;
             readonly lastOrdinal: Schema.Int;
+            readonly deferredTurn: Schema.optionalKey<Schema.Literal<true>>;
         }>>;
         readonly toolNonExecutionKind: Schema.optional<Schema.String>;
         readonly toolSurface: Schema.optional<Schema.Literals<readonly ["browser", "computer"]>>;
@@ -3516,11 +3850,140 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     readonly runId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">;
     readonly messageId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "MessageId">;
     readonly status: Schema.Literals<readonly ["pending", "completed", "cancelled"]>;
+    /** Acceptance arrived before the provider emitted the reply to the steer. */
+    readonly atPromptStart: Schema.optional<Schema.Literal<true>>;
 }>, Schema.Struct<{
     readonly type: Schema.Literal<"background_work.updated">;
     readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
     readonly providerTurnId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderTurnId">;
     readonly pending: Schema.Boolean;
+}>, Schema.Struct<{
+    readonly type: Schema.Literal<"background_work.lost">;
+    readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
+    readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+    readonly providerThreadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderThreadId">;
+    readonly tasks: Schema.$Array<Schema.Union<readonly [Schema.Struct<{
+        readonly kind: Schema.Literal<"subagent">;
+        readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
+        readonly childThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"command">;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"monitor">;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"background_task">;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.decodeTo<Schema.Union<readonly [Schema.Struct<{
+        readonly kind: Schema.Literal<"subagent">;
+        readonly providerInstanceId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">>;
+        readonly childThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"command">;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"monitor">;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, Schema.Struct<{
+        readonly kind: Schema.Literal<"background_task">;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>]>, Schema.Struct<{
+        readonly kind: Schema.optional<Schema.String>;
+        readonly command: Schema.optional<Schema.String>;
+        readonly itemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
+        readonly sourceThreadId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
+        readonly taskId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly parentTaskId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly nativeItemId: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly runId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+        readonly awaited: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserAction: Schema.optional<Schema.Literal<true>>;
+        readonly needsUserActionAt: Schema.optional<Schema.String>;
+    }>, never, never>]>>;
 }>, Schema.Struct<{
     readonly type: Schema.Literal<"command_output.delta">;
     readonly driver: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderDriverKind">;
@@ -3605,6 +4068,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     readonly failure: Schema.Null;
     readonly reason: Schema.optional<Schema.String>;
     readonly threadDisposition: Schema.Literals<readonly ["reusable", "broken"]>;
+    /** The provider dropped this turn's request before persisting it to native history. */
+    readonly promptDropped: Schema.optional<Schema.Literal<true>>;
     readonly retainedRuntimeRequestIds: Schema.optional<Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RuntimeRequestId">>>;
 }>, Schema.Struct<{
     readonly type: Schema.Literal<"turn.terminal">;
@@ -3613,6 +4078,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     readonly providerTurnId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderTurnId">;
     readonly runOrdinal: Schema.Int;
     readonly failureItemOrdinal: Schema.Int;
+    /** The row the failure lands on; defaults to the turn's `terminal-failure` row. */
+    readonly failureItemId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "TurnItemId">>;
     readonly status: Schema.Literal<"failed">;
     readonly failure: Schema.Struct<{
         readonly class: Schema.Literals<readonly ["usage_limit", "provider_error", "transport_error", "permission_error", "validation_error", "unknown"]>;
@@ -3620,6 +4087,7 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
         readonly code: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly retryable: Schema.NullOr<Schema.Boolean>;
         readonly resetAt: Schema.optional<Schema.NullOr<Schema.String>>;
+        readonly verificationUrl: Schema.optionalKey<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>;
     readonly retry: Schema.optional<Schema.Struct<{
         readonly attempt: Schema.Int;
@@ -3628,6 +4096,8 @@ export declare const ProviderAdapterV2Event: Schema.Union<readonly [Schema.Struc
     }>>;
     readonly retryStartedAt: Schema.optional<Schema.DateTimeUtc>;
     readonly threadDisposition: Schema.Literals<readonly ["reusable", "broken"]>;
+    /** The provider dropped this turn's request before persisting it to native history. */
+    readonly promptDropped: Schema.optional<Schema.Literal<true>>;
     /** Child turns outlive root failure and report their own terminals; otherwise open children settle. */
     readonly childTurnsContinue: Schema.optional<Schema.Literal<true>>;
     readonly retainedRuntimeRequestIds: Schema.optional<Schema.$Array<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RuntimeRequestId">>>;
@@ -3735,6 +4205,8 @@ declare const ProviderAdapterTurnStartError_base: Schema.Class<ProviderAdapterTu
     readonly providerThreadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderThreadId">;
     readonly runId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">;
     readonly cause: Schema.optional<Schema.Defect>;
+    /** The agent received no part of the turn, so context staged for it is still unsent. */
+    readonly refusedBeforePrompt: Schema.optional<Schema.Boolean>;
 }>, import("effect/Cause").YieldableError>;
 export declare class ProviderAdapterTurnStartError extends ProviderAdapterTurnStartError_base {
     get message(): string;
@@ -3842,6 +4314,7 @@ export interface ProviderAdapterV2EnsureThreadInput {
     readonly forceNewNativeThread?: boolean;
 }
 export interface ProviderAdapterV2TurnInput {
+    readonly agentFeedback?: AgentFeedbackMode;
     readonly appThread: OrchestrationV2AppThread;
     readonly threadId: ThreadId;
     readonly runId: RunId;
@@ -3861,6 +4334,8 @@ export interface ProviderAdapterV2TurnInput {
     readonly appContext?: ReadonlyArray<{
         readonly key: string;
         readonly text: string;
+        /** ISO time the note was last set, so a resent note reads as earlier state, not news. */
+        readonly updatedAt?: string;
     }>;
 }
 export type ProviderAdapterV2ResumeTurnInput = Omit<ProviderAdapterV2TurnInput, "message" | "resume"> & {
@@ -3891,7 +4366,6 @@ export interface ProviderAdapterV2RuntimeRequestResponseInput {
 }
 export interface ProviderAdapterV2ThreadSnapshot {
     readonly providerThread: OrchestrationV2ProviderThread;
-    readonly providerTurns: ReadonlyArray<OrchestrationV2ProviderTurn>;
     readonly messages: ReadonlyArray<OrchestrationV2ConversationMessage>;
     /** Ids in `messages` that hold the agent's reasoning, not its reply. */
     readonly reasoningMessageIds?: ReadonlyArray<OrchestrationV2ConversationMessage["id"]>;
@@ -3921,6 +4395,8 @@ export interface ProviderAdapterV2ForkThreadInput {
     readonly sourceProviderThread: OrchestrationV2ProviderThread;
     readonly sourceProviderTurns?: ReadonlyArray<OrchestrationV2ProviderTurn>;
     readonly providerTurnId?: ProviderTurnId;
+    /** The message that started the run `providerTurnId` belongs to. */
+    readonly message?: Pick<OrchestrationV2ConversationMessage, "role" | "text" | "attachments">;
     readonly targetThreadId: ThreadId;
     readonly ownerNodeId?: NodeId;
     readonly modelSelection?: ModelSelection;
@@ -3982,6 +4458,14 @@ export interface ProviderAdapterV2McpSignIn {
         readonly server: string;
         readonly callbackUrl: string;
     }) => Effect.Effect<void, ProviderMcpSignInError | ProviderAdapterV2Error>;
+    /**
+     * Connects a server again in the live session, after T3 signed it in for the gateway. A
+     * provider without it reopens the session instead.
+     */
+    readonly reconnect?: (input: {
+        readonly providerThread: OrchestrationV2ProviderThread;
+        readonly server: string;
+    }) => Effect.Effect<void, ProviderMcpSignInError | ProviderAdapterV2Error>;
 }
 export type ProviderAdapterV2SubagentOutcome = {
     readonly status: "completed" | "failed" | "cancelled";
@@ -3997,6 +4481,8 @@ export interface ProviderAdapterV2SessionRuntime {
     readonly canResumeAfterRestart?: boolean;
     /** Registry-owned generation admission. Existing active turns remain usable after retirement. */
     readonly acceptingTurns?: Effect.Effect<boolean>;
+    /** How long an idle session stays open, when the provider does useful work while idle. */
+    readonly idleTimeoutMs?: number;
     readonly events: Stream.Stream<ProviderAdapterV2Event, ProviderAdapterV2Error>;
     /** Manager runtimes broadcast independent subscriptions; adapters may expose only a single-consumer stream. */
     readonly subscribeEvents?: Effect.Effect<ProviderAdapterV2EventSubscription>;
@@ -4013,6 +4499,14 @@ export interface ProviderAdapterV2SessionRuntime {
     readonly backgroundTasksEndWithProcess?: true;
     readonly getModelContextWindow?: (modelSelection: ModelSelection, cwd?: string | null) => number | undefined;
     readonly canReuseContextUsage?: (previous: ModelSelection, next: ModelSelection) => boolean;
+    /**
+     * False when the native session no longer holds a cancelled turn's request. Set only by
+     * providers that can drop one, so a turn a restart cut off is settled like a Stop.
+     */
+    readonly nativeTurnKept?: (input: {
+        readonly providerThread: OrchestrationV2ProviderThread;
+        readonly nativeTurnId: string;
+    }) => Effect.Effect<boolean, ProviderAdapterV2Error>;
     /** Excludes turn-scoped options from native thread load matching. */
     readonly normalizeThreadLoadModelSelection?: (selection: ModelSelection) => ModelSelection;
     readonly ensureThread: (input: ProviderAdapterV2EnsureThreadInput) => Effect.Effect<OrchestrationV2ProviderThread, ProviderAdapterV2Error>;
@@ -4048,15 +4542,23 @@ export interface ProviderAdapterV2SessionRuntime {
     }) => Effect.Effect<void, ProviderAdapterV2Error>;
     /**
      * Marks or unmarks background tasks the agent will resume from, using the ids the agent saw.
-     * Ids not running on this provider thread come back unmatched and change nothing.
+     * Ids not running on this provider thread come back unmatched and change nothing. Each mark
+     * replaces the last, so `needsUserAction` is set only while `awaited` is, and a plain mark clears it.
      */
     readonly awaitBackgroundTasks?: (input: {
         readonly providerThread: OrchestrationV2ProviderThread;
         readonly taskIds: ReadonlyArray<string>;
         readonly awaited: boolean;
+        /** Only a person can end this work, so the thread asks for input instead of showing Working. */
+        readonly needsUserAction?: boolean;
     }) => Effect.Effect<{
         readonly matched: ReadonlyArray<string>;
     }, ProviderAdapterV2Error>;
+    /**
+     * Set when an awaited task holds the provider turn open, so the run stays active and the
+     * thread cannot leave Working. Marks with `needsUserAction` are then refused.
+     */
+    readonly holdsTurnForBackgroundWait?: true;
     readonly interruptTurn: (input: ProviderAdapterV2InterruptInput) => Effect.Effect<void, ProviderAdapterV2Error>;
     readonly stopSubagent?: (input: {
         readonly providerThread: OrchestrationV2ProviderThread;
@@ -4066,6 +4568,8 @@ export interface ProviderAdapterV2SessionRuntime {
     }) => Effect.Effect<void | ProviderAdapterV2SubagentOutcome, ProviderAdapterV2Error>;
     readonly unloadThread?: (input: {
         readonly providerThread: OrchestrationV2ProviderThread;
+        /** Wait for native unload before another runtime takes over this thread. */
+        readonly awaitClosed?: boolean;
         /** Also hide it from the provider's own clients where it can; resuming it must restore it. */
         readonly archive?: boolean;
     }) => Effect.Effect<void, ProviderAdapterV2Error>;
@@ -4092,8 +4596,21 @@ declare const ProviderAdapterV2_base: Context.ServiceClass<ProviderAdapterV2, "@
      * skips its own check, which only knows the version from the last status probe.
      */
     readonly checksVersionAtHandshake?: boolean;
+    /**
+     * Completes once the provider instance behind this adapter is torn down (settings change,
+     * disable, removal). Sessions it opened are dead from then on and must not be reused.
+     */
+    readonly retired?: Effect.Effect<void>;
     readonly getCapabilities: () => Effect.Effect<OrchestrationV2ProviderCapabilities, ProviderAdapterV2Error>;
     readonly planSelectionTransition: (input: ProviderSelectionTransitionInput) => Effect.Effect<ProviderSelectionTransitionPlan, ProviderAdapterV2Error>;
+    /**
+     * True when `steerTurn` on the provider thread's running turn would decline this text, so
+     * promoting it can only run it next. Runs inside a command decision, so it must not do I/O.
+     */
+    readonly needsOwnTurn?: (input: {
+        readonly text: string;
+        readonly providerThreadId: ProviderThreadId;
+    }) => Effect.Effect<boolean>;
     readonly openSession: (input: ProviderAdapterV2OpenSessionInput) => Effect.Effect<ProviderAdapterV2SessionRuntime, ProviderAdapterV2Error, Scope.Scope>;
 }>;
 export declare class ProviderAdapterV2 extends ProviderAdapterV2_base {

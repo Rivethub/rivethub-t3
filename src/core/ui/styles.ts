@@ -48,6 +48,8 @@ export const RIVETHUB_STYLES = `
 .rh-root :focus-visible { outline: 2px solid var(--ring, var(--rh-accent)); outline-offset: 1px; }
 
 .rh-shell { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.rh-host { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-width: 0; height: 100%; min-height: 0; }
+.rh-root.rh-host-bar { flex: none; height: auto; }
 .rh-topbar {
   display: flex;
   flex: none;

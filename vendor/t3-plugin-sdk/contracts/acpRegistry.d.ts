@@ -91,8 +91,8 @@ export declare const AcpRegistryAcceptUrlAuthResult: Schema.Struct<{
 export type AcpRegistryAcceptUrlAuthResult = typeof AcpRegistryAcceptUrlAuthResult.Type;
 export declare const AcpRegistrySession: Schema.Struct<{
     readonly sessionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly additionalDirectories: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly cwd: Schema.decodeTo<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String, never, never>;
+    readonly additionalDirectories: Schema.$Array<Schema.decodeTo<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String, never, never>>;
     readonly title: Schema.NullOr<Schema.String>;
     readonly updatedAt: Schema.NullOr<Schema.String>;
     readonly importedThreadId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
@@ -100,6 +100,8 @@ export declare const AcpRegistrySession: Schema.Struct<{
     readonly nativeHistoryPending: Schema.optionalKey<Schema.Boolean>;
 }>;
 export type AcpRegistrySession = typeof AcpRegistrySession.Type;
+export declare const ACP_REGISTRY_SESSION_CURSOR_MAX_LENGTH = 65536;
+export declare const ACP_REGISTRY_LEGACY_SESSION_CURSOR_MAX_LENGTH = 2048;
 export declare const AcpRegistryListSessionsInput: Schema.Struct<{
     readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
     readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
@@ -109,8 +111,8 @@ export type AcpRegistryListSessionsInput = typeof AcpRegistryListSessionsInput.T
 export declare const AcpRegistryListSessionsResult: Schema.Struct<{
     readonly sessions: Schema.$Array<Schema.Struct<{
         readonly sessionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly cwd: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly additionalDirectories: Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly cwd: Schema.decodeTo<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String, never, never>;
+        readonly additionalDirectories: Schema.$Array<Schema.decodeTo<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String, never, never>>;
         readonly title: Schema.NullOr<Schema.String>;
         readonly updatedAt: Schema.NullOr<Schema.String>;
         readonly importedThreadId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
@@ -118,6 +120,7 @@ export declare const AcpRegistryListSessionsResult: Schema.Struct<{
         readonly nativeHistoryPending: Schema.optionalKey<Schema.Boolean>;
     }>>;
     readonly nextCursor: Schema.NullOr<Schema.String>;
+    readonly longNextCursor: Schema.optionalKey<Schema.String>;
     readonly canLoad: Schema.Boolean;
     readonly canResume: Schema.Boolean;
     readonly canDelete: Schema.Boolean;
@@ -218,13 +221,14 @@ export declare const AcpRegistryProbeModel: Schema.Struct<{
         }>>;
         readonly currentValue: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly promptInjectedValues: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
-        readonly role: Schema.optional<Schema.Literal<"reasoning">>;
+        readonly role: Schema.optional<Schema.Literals<readonly ["reasoning", "mode"]>>;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>, Schema.Struct<{
         readonly type: Schema.Literal<"boolean">;
         readonly currentValue: Schema.optional<Schema.Boolean>;
+        readonly role: Schema.optional<Schema.Literal<"mode">>;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -259,13 +263,14 @@ export declare const AcpRegistryProbeResult: Schema.Struct<{
             }>>;
             readonly currentValue: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
             readonly promptInjectedValues: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
-            readonly role: Schema.optional<Schema.Literal<"reasoning">>;
+            readonly role: Schema.optional<Schema.Literals<readonly ["reasoning", "mode"]>>;
             readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         }>, Schema.Struct<{
             readonly type: Schema.Literal<"boolean">;
             readonly currentValue: Schema.optional<Schema.Boolean>;
+            readonly role: Schema.optional<Schema.Literal<"mode">>;
             readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -282,13 +287,14 @@ export declare const AcpRegistryProbeResult: Schema.Struct<{
         }>>;
         readonly currentValue: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
         readonly promptInjectedValues: Schema.optional<Schema.$Array<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
-        readonly role: Schema.optional<Schema.Literal<"reasoning">>;
+        readonly role: Schema.optional<Schema.Literals<readonly ["reasoning", "mode"]>>;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
     }>, Schema.Struct<{
         readonly type: Schema.Literal<"boolean">;
         readonly currentValue: Schema.optional<Schema.Boolean>;
+        readonly role: Schema.optional<Schema.Literal<"mode">>;
         readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly label: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly description: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -325,6 +331,8 @@ declare const AcpRegistryOperationError_base: Schema.Class<AcpRegistryOperationE
         readonly createdAt: Schema.optionalKey<Schema.String>;
         readonly expiresAt: Schema.optionalKey<Schema.String>;
     }>>;
+    /** The T3 thread that owns the native session when only its history copy failed. */
+    readonly threadId: Schema.optionalKey<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">>;
     readonly cause: Schema.optionalKey<Schema.Defect>;
 }>, import("effect/Cause").YieldableError>;
 export declare class AcpRegistryOperationError extends AcpRegistryOperationError_base {

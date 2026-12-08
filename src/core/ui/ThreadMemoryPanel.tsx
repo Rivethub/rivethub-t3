@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 import type { EntityRef, SessionSummary, TopicRef } from "../rpc/contract.ts";
-import { nodeHealth } from "./MemorySettingsSection.tsx";
-import { useMemoryActions } from "./MemoryWorkspace.tsx";
+import { nodeHealth } from "./NodeHealth.tsx";
+import { useMemoryActions } from "./useMemoryActions.tsx";
 import {
   formatMemoryExcerpt,
   sessionTitle,
@@ -10,14 +10,14 @@ import {
   type MemoryUiHost,
   type RhRpcClient,
 } from "./rpcClient.ts";
-import { EMPTY_SEARCH, SearchResults, useDebounced } from "./SearchTab.tsx";
+import { EMPTY_SEARCH, SearchResults, useDebounced } from "./SearchResults.tsx";
 import {
   QueryState,
   Section,
   SessionMeta,
   TopicEntityLinks,
   type MemoryActions,
-} from "./SessionDetailPane.tsx";
+} from "./sessionParts.tsx";
 
 export interface ThreadMemoryPanelProps {
   readonly host: MemoryUiHost;

@@ -83,4 +83,3 @@ export declare const ProjectCloneActionResult: Schema.Struct<{
 }>;
 export type ProjectCloneActionResult = typeof ProjectCloneActionResult.Type;
 export declare function projectCloneDisplayName(snapshot: Pick<ProjectCloneSnapshot, "repository" | "destinationPath">): string;
-export declare function projectCloneProgressSummary(snapshot: Pick<ProjectCloneSnapshot, "stage" | "percent" | "detail" | "stalled">): string;

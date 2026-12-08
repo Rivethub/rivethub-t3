@@ -192,7 +192,13 @@ export declare const ScheduledTask: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>;
     readonly runtimeMode: Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>;
     readonly interactionMode: Schema.Literals<readonly ["default", "plan"]>;
@@ -291,7 +297,13 @@ export declare const ScheduledTaskListResult: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>;
         readonly runtimeMode: Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>;
         readonly interactionMode: Schema.Literals<readonly ["default", "plan"]>;
@@ -398,7 +410,13 @@ export declare const ScheduledTaskUpsertInput: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>;
     readonly runtimeMode: Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>;
     readonly interactionMode: Schema.Literals<readonly ["default", "plan"]>;
@@ -588,7 +606,13 @@ export declare const ScheduledTaskMutationResult: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>;
         readonly runtimeMode: Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>;
         readonly interactionMode: Schema.Literals<readonly ["default", "plan"]>;
@@ -690,7 +714,13 @@ export declare const ScheduledTaskRunNowResult: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>;
         readonly runtimeMode: Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>;
         readonly interactionMode: Schema.Literals<readonly ["default", "plan"]>;

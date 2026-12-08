@@ -191,6 +191,9 @@ export declare const SourceControlDiscoveryResult: Schema.Struct<{
     }>>;
 }>;
 export type SourceControlDiscoveryResult = typeof SourceControlDiscoveryResult.Type;
+/** Why a host refused or could not serve a call, where the provider can tell. Reported in analytics. */
+export declare const SourceControlFailureReason: Schema.Literals<readonly ["missing-tool", "unauthenticated", "forbidden", "rate-limited", "not-found", "unreachable", "invalid"]>;
+export type SourceControlFailureReason = typeof SourceControlFailureReason.Type;
 declare const SourceControlProviderError_base: Schema.Class<SourceControlProviderError, Schema.TaggedStruct<"SourceControlProviderError", {
     readonly provider: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "SourceControlProviderKind">;
     readonly operation: Schema.String;
@@ -198,6 +201,7 @@ declare const SourceControlProviderError_base: Schema.Class<SourceControlProvide
     readonly command: Schema.optional<Schema.String>;
     readonly repository: Schema.optional<Schema.String>;
     readonly reference: Schema.optional<Schema.String>;
+    readonly reason: Schema.optional<Schema.Literals<readonly ["missing-tool", "unauthenticated", "forbidden", "rate-limited", "not-found", "unreachable", "invalid"]>>;
     readonly detail: Schema.String;
     readonly cause: Schema.optional<Schema.Defect>;
 }>, import("effect/Cause").YieldableError>;

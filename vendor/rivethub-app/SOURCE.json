@@ -1,0 +1,14 @@
+{
+  "repository": "Rivethub/rivethub-app",
+  "commit": "4b47b7927014802b1996f3abadd69cdc5ae97066",
+  "license": "Apache-2.0",
+  "files": 94,
+  "replaced": {
+    "apps/web/src/client/auth.ts": "0500d5293f71cb32e34698f88d5ab77c7b2862a9",
+    "apps/web/src/components/modal.tsx": "4307e6ed64268f0ba11577a4e9348935ce356605",
+    "apps/web/src/lib/desktop.ts": "9ed425e68d575be31c2869437ff72c1378755a2d",
+    "apps/web/src/lib/media.ts": "8a057e6bb8962d021c1a0c56bcaaa184104400cb",
+    "apps/web/src/routes/receive.tsx": "3a9008819da23ebef0713d2e7fa51c1758fbba9d",
+    "apps/web/src/theme.ts": "637c8cf9e1cedb28545c0e8ab736d63e23b286fb"
+  }
+}

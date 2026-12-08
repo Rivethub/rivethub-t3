@@ -65,6 +65,7 @@ export declare const PeerLinkRemoveInput: Schema.Struct<{
 export type PeerLinkRemoveInput = typeof PeerLinkRemoveInput.Type;
 export declare const PeerLinkRemoveResult: Schema.Struct<{
     readonly removed: Schema.Boolean;
+    readonly endedThere: Schema.optionalKey<Schema.Boolean>;
 }>;
 export type PeerLinkRemoveResult = typeof PeerLinkRemoveResult.Type;
 declare const PeerLinkError_base: Schema.Class<PeerLinkError, Schema.TaggedStruct<"PeerLinkError", {
@@ -90,6 +91,16 @@ export declare const PeerLinkThreadInput: Schema.Struct<{
     readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
 }>;
 export type PeerLinkThreadInput = typeof PeerLinkThreadInput.Type;
+export declare const PeerLinkSubscribeThreadInput: Schema.Struct<{
+    /** Opt in to compact snapshots where local turn items appear once in `visibleTurnItems`. */
+    readonly acceptCompactTurnItems: Schema.optional<Schema.Boolean>;
+    /** Opt in to body deduplication within the initial bounded snapshot. */
+    readonly acceptDedupedBodies: Schema.optional<Schema.Boolean>;
+    /** The linked environment the thread lives in. */
+    readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+    readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+}>;
+export type PeerLinkSubscribeThreadInput = typeof PeerLinkSubscribeThreadInput.Type;
 export declare const PeerLinkThreadHistoryInput: Schema.Struct<{
     /** The `historyCursor` of the snapshot or of the page before. */
     readonly cursor: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -210,5 +221,16 @@ declare const PeerLinkRequestError_base: Schema.Class<PeerLinkRequestError, Sche
  */
 export declare class PeerLinkRequestError extends PeerLinkRequestError_base {
     get message(): string;
+}
+declare const ThreadHandoffError_base: Schema.Class<ThreadHandoffError, Schema.TaggedStruct<"ThreadHandoffError", {
+    readonly reason: Schema.Literals<readonly ["not_found", "refused", "failed", "project_required"]>;
+    readonly message: Schema.String;
+    readonly cause: Schema.optionalKey<Schema.Defect>;
+}>, import("effect/Cause").YieldableError>;
+/**
+ * Moving a thread to a linked environment failed or was refused. The message
+ * says why and what to do; the move itself, when one started, records it too.
+ */
+export declare class ThreadHandoffError extends ThreadHandoffError_base {
 }
 export {};

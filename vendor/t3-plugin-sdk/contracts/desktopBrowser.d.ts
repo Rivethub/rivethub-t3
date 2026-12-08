@@ -43,6 +43,14 @@ export declare const DesktopBrowserCommand: Schema.Union<readonly [Schema.Struct
     readonly tabId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly type: Schema.Literal<"pointer">;
 }>, Schema.Struct<{
+    readonly size: Schema.NullOr<Schema.Struct<{
+        readonly width: Schema.Int;
+        readonly height: Schema.Int;
+    }>>;
+    readonly threadId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly tabId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly type: Schema.Literal<"viewerSize">;
+}>, Schema.Struct<{
     readonly type: Schema.Literal<"turn">;
     readonly threadId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     readonly active: Schema.Boolean;

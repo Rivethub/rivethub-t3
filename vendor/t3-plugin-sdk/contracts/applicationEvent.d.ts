@@ -55,7 +55,13 @@ export declare const ApplicationProjectCreatedPayload: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>;
     readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
     readonly faviconPath: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
@@ -97,7 +103,7 @@ export declare const ApplicationProjectCreatedPayload: Schema.Struct<{
         readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
     }>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly discovered: Schema.optional<Schema.Boolean>;
     }>>>;
@@ -142,7 +148,13 @@ export declare const ApplicationProjectMetaUpdatedPayload: Schema.Struct<{
         readonly provider: Schema.optional<Schema.Unknown>;
         readonly instanceId: Schema.optional<Schema.Unknown>;
         readonly model: Schema.Unknown;
-        readonly options: Schema.optional<Schema.Unknown>;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
     }>, never, never>>>;
     readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
     readonly autoPull: Schema.optional<Schema.Boolean>;
@@ -185,7 +197,7 @@ export declare const ApplicationProjectMetaUpdatedPayload: Schema.Struct<{
         readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
     }>>>;
     readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         readonly discovered: Schema.optional<Schema.Boolean>;
     }>>>;
@@ -238,7 +250,13 @@ export declare const ApplicationProjectCreatedEvent: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>;
         readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
         readonly faviconPath: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
@@ -280,7 +298,7 @@ export declare const ApplicationProjectCreatedEvent: Schema.Struct<{
             readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
         }>>;
         readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly discovered: Schema.optional<Schema.Boolean>;
         }>>>;
@@ -348,7 +366,13 @@ export declare const ApplicationProjectMetaUpdatedEvent: Schema.Struct<{
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>>;
         readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
         readonly autoPull: Schema.optional<Schema.Boolean>;
@@ -391,7 +415,7 @@ export declare const ApplicationProjectMetaUpdatedEvent: Schema.Struct<{
             readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
         }>>>;
         readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly discovered: Schema.optional<Schema.Boolean>;
         }>>>;
@@ -488,7 +512,13 @@ export declare const ApplicationProjectEvent: Schema.Union<readonly [Schema.Stru
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>;
         readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
         readonly faviconPath: Schema.optional<Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>>;
@@ -530,7 +560,7 @@ export declare const ApplicationProjectEvent: Schema.Union<readonly [Schema.Stru
             readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
         }>>;
         readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly discovered: Schema.optional<Schema.Boolean>;
         }>>>;
@@ -596,7 +626,13 @@ export declare const ApplicationProjectEvent: Schema.Union<readonly [Schema.Stru
             readonly provider: Schema.optional<Schema.Unknown>;
             readonly instanceId: Schema.optional<Schema.Unknown>;
             readonly model: Schema.Unknown;
-            readonly options: Schema.optional<Schema.Unknown>;
+            readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+                readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+                readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+            }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
         }>, never, never>>>;
         readonly defaultThreadEnvMode: Schema.optional<Schema.NullOr<Schema.Literals<readonly ["local", "worktree"]>>>;
         readonly autoPull: Schema.optional<Schema.Boolean>;
@@ -639,7 +675,7 @@ export declare const ApplicationProjectEvent: Schema.Union<readonly [Schema.Stru
             readonly autoOpenPreview: Schema.optional<Schema.Boolean>;
         }>>>;
         readonly trackedFolders: Schema.optional<Schema.$Array<Schema.Struct<{
-            readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
             readonly discovered: Schema.optional<Schema.Boolean>;
         }>>>;

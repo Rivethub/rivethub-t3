@@ -116,9 +116,9 @@ export declare const ComposerContextClipboardFragment: Schema.Struct<{
         readonly label: Schema.String;
     }>, Schema.Struct<{
         readonly kind: Schema.Literal<"review-comment">;
-        readonly sectionId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly sectionId: Schema.NonEmptyString;
         readonly sectionTitle: Schema.String;
-        readonly filePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly filePath: Schema.NonEmptyString;
         readonly startIndex: Schema.Int;
         readonly endIndex: Schema.Int;
         readonly rangeLabel: Schema.String;
@@ -139,7 +139,7 @@ export declare const ComposerContextClipboardFragment: Schema.Struct<{
         readonly label: Schema.String;
     }>, Schema.Struct<{
         readonly kind: Schema.Literal<"mention">;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.NonEmptyString;
         readonly version: Schema.Literal<1>;
         readonly contextId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ComposerContextId">;
         readonly label: Schema.String;

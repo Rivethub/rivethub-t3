@@ -24,7 +24,13 @@ export interface PrContentPromptInput {
     diffPatch: string;
     changeRequestTemplate?: string | undefined;
     threadContext?: string | undefined;
+    producedBy?: ReadonlyArray<ChangeProducer> | undefined;
     policy?: TextGenerationPolicy | undefined;
+}
+/** A model and the harness it ran in, credited with making a change. */
+export interface ChangeProducer {
+    readonly model: string;
+    readonly harness?: string | undefined;
 }
 export declare function buildPrContentPrompt(input: PrContentPromptInput): {
     prompt: string;

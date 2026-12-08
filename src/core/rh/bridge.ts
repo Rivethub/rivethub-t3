@@ -5,13 +5,15 @@ import { Agent, request } from "node:https";
 import type { IncomingHttpHeaders } from "node:http";
 import { join } from "node:path";
 import { checkServerIdentity } from "node:tls";
-import type { ConfirmActionResult, NodeStatus, PrepareActionResult, StepUpAction } from "../rpc/contract";
+import type { ConfirmActionResult, NodeStatus, PrepareActionResult, RhRequestInput, RhRequestResponse, StepUpAction } from "../rpc/contract";
 import { RhRpcError, type RhRpcErrorCode } from "../rpc/errors";
 import { NodeLifecycle, record, string } from "./nodeLifecycle";
+import { checkProxyPath } from "./proxyPolicy";
 
 const TTL_MS = 60_000;
 const MAX_PENDING_ACTIONS = 1_024;
 const MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 const TLS_ERROR_CODES = new Set([
   "CERT_HAS_EXPIRED", "CERT_NOT_YET_VALID", "DEPTH_ZERO_SELF_SIGNED_CERT",
   "ERR_TLS_CERT_ALTNAME_INVALID", "SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_GET_ISSUER_CERT",
@@ -31,6 +33,14 @@ interface RequestOptions {
   readonly method?: Method;
   readonly body?: unknown;
   readonly query?: Query;
+  readonly timeoutMs?: number;
+}
+
+interface WireRequest {
+  readonly method?: Method;
+  /** Path and query, already encoded. */
+  readonly target: string;
+  readonly payload?: string;
   readonly timeoutMs?: number;
 }
 
@@ -143,12 +153,28 @@ function csrfFailure(response: Response): boolean {
   }
 }
 
+/** The node is up but one route is slow, which is not the same as being offline. */
+export class RhTimeoutError extends RhRpcError {
+  constructor() {
+    super({ code: "RH_UPSTREAM_ERROR", message: "The RivetHub node did not answer in time.", recoverable: true });
+  }
+}
+
+function needsFreshLogin(response: Response): boolean {
+  if (response.status !== 401) return false;
+  try {
+    return record(JSON.parse(response.text)).error === "reauth_required";
+  } catch {
+    return false;
+  }
+}
+
 export class RhHttpError extends RhRpcError {
   readonly status: number;
   readonly missingRoute: boolean;
   readonly reason: string | null;
 
-  constructor(response: Response) {
+  constructor(response: Pick<Response, "status" | "text">) {
     const status = response.status;
     const code: RhRpcErrorCode = status === 401 ? "RH_AUTH_FAILED"
       : status === 403 ? "RH_PERMISSION_DENIED"
@@ -263,24 +289,19 @@ export class RhBridge {
     return this.#connecting ??= this.#loadConnection().finally(() => { this.#connecting = undefined; });
   }
 
-  #fetch(connection: Connection, path: string, options: RequestOptions, headers: Record<string, string>): Promise<Response> {
+  #fetch(connection: Connection, { method = "GET", target, payload, timeoutMs = 30_000 }: WireRequest, headers: Record<string, string>): Promise<Response> {
     this.#assertOpen();
     const { url, agent } = connection;
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(options.query ?? {})) {
-      if (value !== undefined) params.set(key, String(value));
-    }
-    const query = params.size ? `?${params.toString()}` : "";
-    const payload = options.body === undefined ? undefined : JSON.stringify(options.body);
+    const signal = AbortSignal.timeout(timeoutMs);
     return new Promise<Response>((resolve, reject) => {
       const req = request({
         agent,
         hostname: url.hostname === "localhost" ? "127.0.0.1" : url.hostname.replace(/^\[|\]$/g, ""),
         servername: url.hostname === "localhost" ? "localhost" : "",
         port: url.port || 443,
-        path: `${path}${query}`,
-        method: options.method ?? "GET",
-        signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
+        path: target,
+        method,
+        signal,
         headers: {
           host: url.host,
           origin: url.origin,
@@ -310,6 +331,7 @@ export class RhBridge {
       req.end(payload);
     }).catch((error: unknown) => {
       if (error instanceof RhRpcError) throw error;
+      if (signal.aborted) throw new RhTimeoutError();
       const code = error && typeof error === "object" && "code" in error ? error.code : null;
       if (typeof code === "string" && (TLS_ERROR_CODES.has(code) || code.startsWith("ERR_TLS_CERT_"))) throw tlsMismatch();
       this.#status = undefined;
@@ -319,11 +341,11 @@ export class RhBridge {
 
   async #authenticate(connection: Connection): Promise<Session> {
     const token = await readOwnerToken(this.#lifecycle.tokenPath);
-    const loginCode = await this.#fetch(connection, "/api/auth/login-codes", { method: "POST" }, { authorization: `Bearer ${token}` });
+    const loginCode = await this.#fetch(connection, { method: "POST", target: "/api/auth/login-codes" }, { authorization: `Bearer ${token}` });
     if (loginCode.status < 200 || loginCode.status >= 300) throw authError();
     const code = string(record(parseResponse(loginCode)).code);
     if (!code || !/^[A-Za-z0-9_-]+$/.test(code)) throw authError();
-    const response = await this.#fetch(connection, "/api/auth/session", { method: "POST", body: { code } }, {});
+    const response = await this.#fetch(connection, { method: "POST", target: "/api/auth/session", payload: JSON.stringify({ code }) }, {});
     if (response.status < 200 || response.status >= 300) throw authError();
     const csrf = string(record(parseResponse(response)).csrf);
     const cookie = response.headers["set-cookie"]?.map((value) => value.split(";")[0])
@@ -344,20 +366,60 @@ export class RhBridge {
     if (!/^\/api\/[A-Za-z0-9_%./:-]*$/.test(path) || /(?:^|\/)\.{1,2}(?:\/|$)/.test(path)) {
       throw new RhRpcError({ code: "RH_BAD_REQUEST", message: "Invalid RivetHub API path." });
     }
-    const connection = await this.#connect();
-    const send = (session: Session) => this.#fetch(connection, path, options, {
-      cookie: session.cookie,
-      "x-rh-csrf": session.csrf,
-    });
-    const session = await this.#getSession(connection);
-    let response = await send(session);
-    if (response.status === 401 || csrfFailure(response)) {
-      const refreshed = await this.#getSession(connection, session);
-      response = await send(refreshed);
-      if ((response.status === 401 || csrfFailure(response)) && connection.session === refreshed) connection.session = undefined;
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(options.query ?? {})) {
+      if (value !== undefined) params.set(key, String(value));
     }
+    const response = await this.#exchange({
+      method: options.method,
+      target: params.size ? `${path}?${params.toString()}` : path,
+      payload: options.body === undefined ? undefined : JSON.stringify(options.body),
+      timeoutMs: options.timeoutMs,
+    });
     if (response.status < 200 || response.status >= 300) throw new RhHttpError(response);
     return parseResponse(response);
+  }
+
+  async #exchange(wire: WireRequest, passThrough: (response: Response) => boolean = () => false): Promise<Response> {
+    const connection = await this.#connect();
+    const send = (session: Session) => this.#fetch(connection, wire, { cookie: session.cookie, "x-rh-csrf": session.csrf });
+    const rejected = (response: Response) => !passThrough(response) && (response.status === 401 || csrfFailure(response));
+    const session = await this.#getSession(connection);
+    let response = await send(session);
+    if (rejected(response)) {
+      const refreshed = await this.#getSession(connection, session);
+      response = await send(refreshed);
+      if (rejected(response) && connection.session === refreshed) connection.session = undefined;
+    }
+    return response;
+  }
+
+  /**
+   * Relays one request from the RivetHub web app and keeps the node's status code. A `reauth_required`
+   * answer reaches the app, which asks for `forceRelogin` itself. No cookie, CSRF or auth header is returned.
+   */
+  async rawRequest({ method, path, body }: RhRequestInput): Promise<RhRequestResponse> {
+    const { target, timeoutMs } = checkProxyPath(path);
+    if (body !== undefined && Buffer.byteLength(body) > MAX_REQUEST_BYTES) {
+      throw new RhRpcError({ code: "RH_BAD_REQUEST", message: "The request is too large for the RivetHub bridge." });
+    }
+    const response = await this.#exchange({ method, target, payload: body, timeoutMs }, needsFreshLogin);
+    const contentType = response.headers["content-type"];
+    const retryAfter = response.headers["retry-after"];
+    return {
+      status: response.status,
+      headers: {
+        ...(contentType ? { "content-type": contentType } : {}),
+        ...(retryAfter ? { "retry-after": retryAfter } : {}),
+      },
+      body: response.text,
+    };
+  }
+
+  /** Replaces the node session with a new one, for routes that need a recent sign-in. */
+  async forceRelogin(): Promise<void> {
+    const connection = await this.#connect();
+    await this.#getSession(connection, connection.session);
   }
 
   #prune(now: number): void {

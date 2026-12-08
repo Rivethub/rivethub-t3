@@ -4,10 +4,12 @@ export declare const WorkspaceFolderState: Schema.Literals<readonly ["git", "pla
 export type WorkspaceFolderState = typeof WorkspaceFolderState.Type;
 export declare const WorkspaceFolder: Schema.Struct<{
     readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly state: Schema.Literals<readonly ["git", "plain", "missing"]>;
     /** Found inside the project folder by the server, not added by someone. */
     readonly discovered: Schema.optional<Schema.Boolean>;
+    /** False for a `git` folder with no commit yet, which a worktree has nothing to check out of. */
+    readonly hasCommits: Schema.optional<Schema.Boolean>;
 }>;
 export type WorkspaceFolder = typeof WorkspaceFolder.Type;
 export declare const WorkspaceListFoldersInput: Schema.Struct<{
@@ -18,10 +20,12 @@ export declare const WorkspaceListFoldersResult: Schema.Struct<{
     /** The repositories found inside the project folder now, then the folders someone added. */
     readonly folders: Schema.$Array<Schema.Struct<{
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly path: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly path: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         readonly state: Schema.Literals<readonly ["git", "plain", "missing"]>;
         /** Found inside the project folder by the server, not added by someone. */
         readonly discovered: Schema.optional<Schema.Boolean>;
+        /** False for a `git` folder with no commit yet, which a worktree has nothing to check out of. */
+        readonly hasCommits: Schema.optional<Schema.Boolean>;
     }>>;
 }>;
 export type WorkspaceListFoldersResult = typeof WorkspaceListFoldersResult.Type;
@@ -59,8 +63,8 @@ export declare const TASK_FOLDER_DEFAULT_REPOSITORIES_MAX = 8;
 /** A tracked repository's own worktree inside a thread's task folder. */
 export declare const TaskFolderRepository: Schema.Struct<{
     /** The tracked folder's path, as the project stores it. */
-    readonly repositoryPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-    readonly worktreePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly repositoryPath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
+    readonly worktreePath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
     readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 }>;
 export type TaskFolderRepository = typeof TaskFolderRepository.Type;
@@ -81,8 +85,8 @@ export declare const TaskFolder: Schema.Struct<{
     readonly projectIsWorktree: Schema.Boolean;
     readonly repositories: Schema.$Array<Schema.Struct<{
         /** The tracked folder's path, as the project stores it. */
-        readonly repositoryPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-        readonly worktreePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly repositoryPath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
+        readonly worktreePath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
         readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
     }>>;
 }>;
@@ -107,8 +111,8 @@ export declare const WorkspaceTaskFolderResult: Schema.Struct<{
         readonly projectIsWorktree: Schema.Boolean;
         readonly repositories: Schema.$Array<Schema.Struct<{
             /** The tracked folder's path, as the project stores it. */
-            readonly repositoryPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
-            readonly worktreePath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly repositoryPath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
+            readonly worktreePath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
             readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
         }>>;
     }>>;
@@ -117,11 +121,44 @@ export type WorkspaceTaskFolderResult = typeof WorkspaceTaskFolderResult.Type;
 export declare const WorkspaceAddTaskFolderRepositoryInput: Schema.Struct<{
     readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
     /** One of the project's tracked Git folders. */
-    readonly repositoryPath: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly repositoryPath: Schema.compose<Schema.toType<Schema.decodeTo<Schema.String, Schema.String, never, never>>, Schema.String>;
 }>;
 export type WorkspaceAddTaskFolderRepositoryInput = typeof WorkspaceAddTaskFolderRepositoryInput.Type;
+export declare const WorktreeLayoutCommandKind: Schema.Literals<readonly ["create", "remove"]>;
+export type WorktreeLayoutCommandKind = typeof WorktreeLayoutCommandKind.Type;
+/** One of a project's `worktreeLayout` commands, as its `t3.json` holds it now. */
+export declare const WorktreeLayoutCommand: Schema.Struct<{
+    readonly kind: Schema.Literals<readonly ["create", "remove"]>;
+    readonly command: Schema.String;
+    /** A person approved this exact text for this project. */
+    readonly approved: Schema.Boolean;
+}>;
+export type WorktreeLayoutCommand = typeof WorktreeLayoutCommand.Type;
+export declare const WorkspaceLayoutCommandsInput: Schema.Struct<{
+    readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+}>;
+export type WorkspaceLayoutCommandsInput = typeof WorkspaceLayoutCommandsInput.Type;
+export declare const WorkspaceLayoutCommandsResult: Schema.Struct<{
+    /** Empty for a project that declares no `worktreeLayout`. */
+    readonly commands: Schema.$Array<Schema.Struct<{
+        readonly kind: Schema.Literals<readonly ["create", "remove"]>;
+        readonly command: Schema.String;
+        /** A person approved this exact text for this project. */
+        readonly approved: Schema.Boolean;
+    }>>;
+}>;
+export type WorkspaceLayoutCommandsResult = typeof WorkspaceLayoutCommandsResult.Type;
+export declare const WorkspaceApproveLayoutCommandsInput: Schema.Struct<{
+    readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+    readonly approvals: Schema.$Array<Schema.Struct<{
+        readonly kind: Schema.Literals<readonly ["create", "remove"]>;
+        /** The text the person was shown, so a file that changed since is not approved unseen. Null withdraws the approval. */
+        readonly command: Schema.NullOr<Schema.String>;
+    }>>;
+}>;
+export type WorkspaceApproveLayoutCommandsInput = typeof WorkspaceApproveLayoutCommandsInput.Type;
 declare const TaskFolderError_base: Schema.Class<TaskFolderError, Schema.TaggedStruct<"TaskFolderError", {
-    readonly operation: Schema.Literals<readonly ["plan", "create", "add-repository", "remove", "read"]>;
+    readonly operation: Schema.Literals<readonly ["plan", "create", "add-repository", "remove", "read", "approve"]>;
     readonly detail: Schema.String;
     readonly cause: Schema.optional<Schema.Defect>;
 }>, import("effect/Cause").YieldableError>;

@@ -626,6 +626,26 @@ export const ResolveSessionResultSchema = Schema.Struct({
 });
 export type ResolveSessionResult = typeof ResolveSessionResultSchema.Type;
 
+/** One HTTP exchange with the local node. The server adds the session cookie and CSRF token. */
+export const RhRequestInputSchema = Schema.Struct({
+  method: Schema.Literals(["GET", "POST", "PUT", "PATCH", "DELETE"]),
+  /** Path and query, for example `/api/sessions?limit=20`. */
+  path: Schema.String,
+  /** JSON text. */
+  body: Schema.optional(Schema.String),
+});
+export type RhRequestInput = typeof RhRequestInputSchema.Type;
+
+export const RhRequestResponseSchema = Schema.Struct({
+  status: Schema.Number,
+  headers: Schema.Record(Schema.String, Schema.String),
+  body: Schema.String,
+});
+export type RhRequestResponse = typeof RhRequestResponseSchema.Type;
+
+export const RhReloginResponseSchema = Schema.Struct({ ok: Schema.Literal(true) });
+export type RhReloginResponse = typeof RhReloginResponseSchema.Type;
+
 export const RH_RPC_METHODS = {
   nodeStatus: "node.status",
   nodeStart: "node.start",
@@ -666,4 +686,6 @@ export const RH_RPC_METHODS = {
   prepareAction: "t3.prepareAction",
   confirmAction: "t3.confirmAction",
   resolveSession: "t3.resolveSession",
+  rhRequest: "rh.request",
+  rhRelogin: "rh.relogin",
 } as const;

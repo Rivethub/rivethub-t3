@@ -5,9 +5,8 @@ import type {
   PluginRouteProps,
   WebPluginHost,
 } from "@t3tools/plugin-sdk/web";
-import { useCallback, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
-import { MemoryWorkspace } from "../../core/ui/MemoryWorkspace.tsx";
 import {
   createRhRpcClient,
   type LibrarySection,
@@ -17,6 +16,10 @@ import {
 } from "../../core/ui/rpcClient.ts";
 import { RIVETHUB_STYLES } from "../../core/ui/styles.ts";
 import { ThreadMemoryPanel } from "../../core/ui/ThreadMemoryPanel.tsx";
+import type { HostAppearance } from "../rivethub-web/appearance.ts";
+import { setPendingReceiveCode } from "../rivethub-web/pendingReceive.ts";
+import { RivetHubAppHost } from "../rivethub-web/RivetHubAppHost.tsx";
+import { appRouteFor, safeAppRoute, searchValue } from "../rivethub-web/routes.ts";
 
 type ThreadRef = PluginPanelProps["threadRef"];
 type OpenDraftOptions = NonNullable<Parameters<WebPluginHost["threads"]["openDraft"]>[0]>;
@@ -41,16 +44,6 @@ function MemoryIcon({ className }: { readonly className?: string }) {
       <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
     </svg>
   );
-}
-
-/** T3 parses each search value as JSON, so text such as `123` or `true` needs quotes to stay text. */
-function searchValue(value: string): string {
-  try {
-    JSON.parse(value);
-    return JSON.stringify(value);
-  } catch {
-    return value;
-  }
 }
 
 const SAFE_ROUTE_ID = /^[A-Za-z0-9._:/-]{1,256}$/;
@@ -108,6 +101,11 @@ export function parseMemorySearch(search: Readonly<Record<string, unknown>>): Me
   };
 }
 
+/** The node takes codes, not links, so `https://host/s/id#key` becomes `rhb1:host/id#key`. */
+function codeFromLink(origin: URL | null, id: string, hash: string): string {
+  return `rhb1:${origin && origin.host !== "rivethub.cloud" ? `${origin.host}/` : ""}${id}${hash}`;
+}
+
 function receive(shareCodeOrUrl: string): MemoryTarget {
   return { tab: "shared", overlay: "receive", shareCodeOrUrl };
 }
@@ -142,7 +140,7 @@ export function resolveMemoryLink(
 
   const [kind, id] = segments;
   if ((kind === "s" || kind === "share") && id && url.hash) {
-    return remote ? receive(link) : receive(`${id}${url.hash}`);
+    return receive(codeFromLink(remote ? url : null, segments.at(-1) ?? id, url.hash));
   }
   if (remote) return null;
 
@@ -192,7 +190,6 @@ export function activateRivetHubWeb(host: WebPluginHost): void {
   // The route carries an intent id. Its share code stays here, and a reload forgets both.
   const intents = new Map<string, MemoryTarget>();
   let intentCount = 0;
-  let lastThread: ThreadRef | null = null;
 
   const pathTo = (target: MemoryTarget) => {
     const basePath = host.routes.path("memory");
@@ -224,51 +221,28 @@ export function activateRivetHubWeb(host: WebPluginHost): void {
       ),
   };
 
-  const workspaceHost: MemoryUiHost = {
-    ...base,
-    insertText: async (text) => {
-      if (lastThread) {
-        host.composer.insertText(lastThread, text);
-        return {
-          message: "Added to the composer of your last thread.",
-          threadId: lastThread.threadId,
-        };
-      }
-      if (!(await openDraft({ prompt: text }))) {
-        throw new Error("T3 could not open a draft. Check that this environment is connected.");
-      }
-      return { message: "Opened a new draft with this text." };
-    },
-  };
+  // Not in the SDK snapshot yet, and absent on older hosts.
+  const appearance = (host as { readonly appearance?: HostAppearance }).appearance;
+  const openAppRoute = (route: string) =>
+    host.navigation.open(`${host.routes.path("memory")}?at=${encodeURIComponent(route)}`);
 
   function MemoryRoute({ search }: PluginRouteProps) {
-    const key = JSON.stringify(search);
     const intent = search.intent === undefined ? null : String(search.intent);
-    const target = useMemo<MemoryTarget>(() => {
-      const parsed = parseMemorySearch(JSON.parse(key) as Record<string, unknown>);
-      if (intent === null) return parsed;
-      // Consume one-shot overlay/secret intents so Back and reloads cannot replay share codes.
-      const captured = intents.get(intent);
-      if (captured) {
-        intents.delete(intent);
-        return captured;
-      }
-      return { ...parsed, overlay: undefined };
-    }, [key, intent]);
-    const forgetIntent = useCallback(() => {
-      if (intent !== null) intents.delete(intent);
-      intents.clear();
+    useEffect(() => {
+      if (intent === null) return;
+      // One use only, so Back and reloads cannot replay a share code.
+      const code = intents.get(intent)?.shareCodeOrUrl;
+      intents.delete(intent);
+      if (code) setPendingReceiveCode(code);
     }, [intent]);
-    useEffect(() => () => forgetIntent(), [forgetIntent]);
+    useEffect(() => () => setPendingReceiveCode(null), []);
+    const route = safeAppRoute(search.at) ?? appRouteFor(parseMemorySearch(search));
     return (
-      <MemoryWorkspace host={workspaceHost} target={target} onOverlayClosed={forgetIntent} />
+      <RivetHubAppHost host={base} appearance={appearance} route={route} onNavigate={openAppRoute} />
     );
   }
 
   function MemoryPanel({ threadRef, projectId }: PluginPanelProps) {
-    useEffect(() => {
-      lastThread = threadRef;
-    }, [threadRef]);
     const panelHost = useMemo<MemoryUiHost>(
       () => ({
         ...base,
@@ -290,11 +264,9 @@ export function activateRivetHubWeb(host: WebPluginHost): void {
   }
 
   const openFromAction = (context: PluginActionContext, target: MemoryTarget) => {
-    if (context.threadRef) lastThread = context.threadRef;
     return context.navigate(pathTo(target));
   };
   const openPanel = (threadRef: ThreadRef) => {
-    lastThread = threadRef;
     host.panels.open(threadRef, "thread-memory");
   };
 
@@ -373,15 +345,17 @@ export function activateRivetHubWeb(host: WebPluginHost): void {
   ]);
 
   host.onDispose(
-    host.links.registerInterceptor(({ href, threadRef }) => {
+    host.links.registerInterceptor(({ href }) => {
       const target = resolveMemoryLink(href, shareHosts);
       if (!target) return false;
-      if (threadRef) lastThread = threadRef;
       openMemory(target);
       return true;
     }),
   );
-  host.onDispose(() => intents.clear());
+  host.onDispose(() => {
+    intents.clear();
+    setPendingReceiveCode(null);
+  });
 
   // Interceptors answer synchronously, so the user's own share servers must be known beforehand.
   void rpc.call("share.servers", {}).catch(() => {});

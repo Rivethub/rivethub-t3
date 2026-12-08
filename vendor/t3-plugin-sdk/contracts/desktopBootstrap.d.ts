@@ -9,6 +9,7 @@ export declare const DesktopBackendBootstrap: Schema.Struct<{
     readonly host: Schema.String;
     readonly desktopBootstrapToken: Schema.String;
     readonly desktopBootstrapSecret: Schema.optionalKey<Schema.String>;
+    readonly desktopReadinessSecret: Schema.optionalKey<Schema.String>;
     readonly shellEnvironmentPrepared: Schema.optionalKey<Schema.Boolean>;
     readonly tailscaleServeEnabled: Schema.Boolean;
     readonly tailscaleServePort: Schema.Int;

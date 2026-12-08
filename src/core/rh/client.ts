@@ -1,8 +1,9 @@
 import type * as Rpc from "../rpc/contract";
 import { RhRpcError } from "../rpc/errors";
 import { matchProjectByWorkspaceCwd } from "../session/harnessMap";
-import { isMissingRoute, RhHttpError, type RhBridge } from "./bridge";
+import { isMissingRoute, RhHttpError, RhTimeoutError, type RhBridge } from "./bridge";
 import { record, string, type JsonRecord } from "./nodeLifecycle";
+import { SlowRoute } from "./slowRoute";
 
 const IMPORT_KEY = /^import:[0-9a-f]{64}$/;
 const CATALOG_LIMIT = 200;
@@ -197,6 +198,7 @@ function boundedInteger(value: number | undefined, fallback: number, min: number
 }
 
 export class RhClient {
+  readonly #todayRoute = new SlowRoute<unknown>();
   #cwdCache: { expiresAt: number; map: ReadonlyMap<string, string> } | null = null;
   #cwdInFlight: Promise<ReadonlyMap<string, string>> | null = null;
 
@@ -254,11 +256,9 @@ export class RhClient {
     if (readOnly) return this.#todayFromMemory();
     let response: unknown;
     try {
-      response = await this.bridge.request("/api/today", { timeoutMs: 8_000 });
+      response = await this.#todayRoute.read(() => this.bridge.request("/api/today", { timeoutMs: 8_000 }));
     } catch (error) {
-      if (unavailable(error) || error instanceof RhRpcError && error.code === "RH_OFFLINE") {
-        return this.#todayFromMemory();
-      }
+      if (unavailable(error) || error instanceof RhTimeoutError) return this.#todayFromMemory();
       throw error;
     }
     const body = record(response);

@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { ThreadId } from "./baseSchemas.ts";
 export declare const OrchestratorMcpClientRequestId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
 export declare const OrchestratorMcpTargetOptions: Schema.Union<readonly [Schema.$Array<Schema.Struct<{
     readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
@@ -282,6 +283,10 @@ export declare const OrchestratorMcpThreadListItem: Schema.Struct<{
     readonly snoozedUntil: Schema.NullOr<Schema.String>;
     /** Absent from linked environments that predate it. */
     readonly pinned: Schema.optional<Schema.Boolean>;
+    readonly group: Schema.optional<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>;
     /** Absent from linked environments that predate it. */
     readonly blockedOnThreadWait: Schema.optional<Schema.Boolean>;
     /** Absent from linked environments that predate it. */
@@ -348,6 +353,10 @@ export declare const OrchestratorMcpThreadListResult: Schema.Struct<{
         readonly snoozedUntil: Schema.NullOr<Schema.String>;
         /** Absent from linked environments that predate it. */
         readonly pinned: Schema.optional<Schema.Boolean>;
+        readonly group: Schema.optional<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>;
         /** Absent from linked environments that predate it. */
         readonly blockedOnThreadWait: Schema.optional<Schema.Boolean>;
         /** Absent from linked environments that predate it. */
@@ -451,6 +460,10 @@ export declare const OrchestratorMcpThreadDetail: Schema.Struct<{
     readonly snoozedUntil: Schema.NullOr<Schema.String>;
     /** Absent from linked environments that predate it. */
     readonly pinned: Schema.optional<Schema.Boolean>;
+    readonly group: Schema.optional<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>;
     /** Absent from linked environments that predate it. */
     readonly blockedOnThreadWait: Schema.optional<Schema.Boolean>;
     /** Absent from linked environments that predate it. */
@@ -562,6 +575,10 @@ export declare const OrchestratorMcpThreadReadResult: Schema.Struct<{
         readonly snoozedUntil: Schema.NullOr<Schema.String>;
         /** Absent from linked environments that predate it. */
         readonly pinned: Schema.optional<Schema.Boolean>;
+        readonly group: Schema.optional<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        }>>;
         /** Absent from linked environments that predate it. */
         readonly blockedOnThreadWait: Schema.optional<Schema.Boolean>;
         /** Absent from linked environments that predate it. */
@@ -610,6 +627,8 @@ export declare const OrchestratorMcpThreadReadResult: Schema.Struct<{
     readonly hasMore: Schema.Boolean;
     /** null when nothing is older than the page. Missing from peers that only read forward. */
     readonly earlierPosition: Schema.optional<Schema.NullOr<Schema.Int>>;
+    /** How to read the rest of cut-off items; present only when an item has `textTruncated`. */
+    readonly note: Schema.optional<Schema.String>;
 }>;
 export type OrchestratorMcpThreadReadResult = typeof OrchestratorMcpThreadReadResult.Type;
 export declare const OrchestratorMcpThreadSendInput: Schema.Struct<{
@@ -676,6 +695,12 @@ export declare const OrchestratorMcpThreadInterruptResult: Schema.Struct<{
     readonly status: Schema.Union<readonly [Schema.Literal<"interrupt_requested">, Schema.Literal<"no_active_run">, Schema.Literals<readonly ["completed", "failed", "cancelled", "interrupted", "rolled_back"]>]>;
 }>;
 export type OrchestratorMcpThreadInterruptResult = typeof OrchestratorMcpThreadInterruptResult.Type;
+export declare const OrchestratorMcpThreadForceStopInput: Schema.Struct<{
+    readonly environmentId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+    readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+    readonly runId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">;
+}>;
+export type OrchestratorMcpThreadForceStopInput = typeof OrchestratorMcpThreadForceStopInput.Type;
 export declare const OrchestratorMcpCapabilitiesInput: Schema.Struct<{
     readonly environmentId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
     readonly search: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
@@ -700,6 +725,8 @@ export declare const OrchestratorMcpProviderCapability: Schema.Struct<{
             readonly values: Schema.$Array<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>>;
             readonly default: Schema.optional<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>>;
         }>>>;
+        /** Set only on the user's favorite models. */
+        readonly favorite: Schema.optional<Schema.Literal<true>>;
     }>>;
     /** Models left out of `models`: unlisted visible models, or matches past the cap with `search`. */
     readonly omittedModels: Schema.optional<Schema.Int>;
@@ -709,6 +736,111 @@ export declare const OrchestratorMcpProviderCapability: Schema.Struct<{
     readonly constraints: Schema.$Array<Schema.String>;
 }>;
 export type OrchestratorMcpProviderCapability = typeof OrchestratorMcpProviderCapability.Type;
+/** One message of a conversation moved here from another environment. */
+export declare const OrchestratorMcpImportedMessage: Schema.Struct<{
+    readonly role: Schema.Literals<readonly ["user", "assistant"]>;
+    readonly text: Schema.String;
+    readonly createdAt: Schema.String;
+}>;
+export type OrchestratorMcpImportedMessage = typeof OrchestratorMcpImportedMessage.Type;
+export declare const MAX_HANDOFF_SUBAGENT_BRANCHES = 500;
+export declare const OrchestratorMcpThreadImportInput: Schema.Struct<{
+    readonly group: Schema.optional<Schema.Struct<{
+        readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly name: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>;
+    /** Where the conversation comes from; with `handoffId`, this names the import. */
+    readonly source: Schema.Struct<{
+        readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
+        readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+        readonly handoffId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>;
+    readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+    readonly title: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    readonly modelSelection: Schema.decodeTo<Schema.Struct<{
+        readonly instanceId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProviderInstanceId">;
+        readonly model: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly options: Schema.optionalKey<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>;
+    }>, Schema.Struct<{
+        readonly provider: Schema.optional<Schema.Unknown>;
+        readonly instanceId: Schema.optional<Schema.Unknown>;
+        readonly model: Schema.Unknown;
+        readonly options: Schema.optional<Schema.NullOr<Schema.Union<readonly [Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.decodeTo<Schema.$Array<Schema.Struct<{
+            readonly id: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+            readonly value: Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>;
+        }>>, Schema.$Record<Schema.String, Schema.Unknown>, never, never>]>>>;
+    }>, never, never>;
+    readonly runtimeMode: Schema.optional<Schema.Literals<readonly ["approval-required", "auto-accept-edits", "auto", "full-access"]>>;
+    readonly interactionMode: Schema.optional<Schema.Literals<readonly ["default", "plan"]>>;
+    /** The checkout the thread works in here, already prepared. Omit for the project root. */
+    readonly worktreePath: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    readonly branch: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+    /**
+     * The thread's git work, uploaded with t3_attachment_prepare_upload: a
+     * bundle of its branch and working tree. It lands in a new worktree here,
+     * which the thread then works in; worktreePath must then be omitted.
+     */
+    readonly bundle: Schema.optional<Schema.Struct<{
+        readonly attachmentId: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly branch: Schema.NullOr<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+        readonly tip: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly snapshot: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>;
+    readonly subagentBranches: Schema.optional<Schema.$Array<Schema.Struct<{
+        readonly branch: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+        readonly commit: Schema.decodeTo<Schema.String, Schema.String, never, never>;
+    }>>>;
+    readonly messages: Schema.$Array<Schema.Struct<{
+        readonly role: Schema.Literals<readonly ["user", "assistant"]>;
+        readonly text: Schema.String;
+        readonly createdAt: Schema.String;
+    }>>;
+    /** Sent as the thread's first message here, so its agent picks up where it left off. */
+    readonly continuationPrompt: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>;
+export type OrchestratorMcpThreadImportInput = typeof OrchestratorMcpThreadImportInput.Type;
+/** The message that starts a moved thread's first turn where it landed. */
+export declare const threadMoveMessageId: (threadId: ThreadId) => string & import("effect/Brand").Brand<"MessageId">;
+/**
+ * Whether a user message is the one a move started the thread with. It names the thread it
+ * came from as its sender, and clients draw it as a divider instead of a message.
+ */
+export declare const isThreadMoveMessage: (message: {
+    readonly id: string;
+    readonly linkedSender?: unknown;
+}) => boolean;
+export declare const OrchestratorMcpThreadImportResult: Schema.Struct<{
+    readonly threadId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ThreadId">;
+    readonly projectId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">;
+    /** False when this import already happened; the thread is returned as it is. */
+    readonly created: Schema.Boolean;
+    readonly runId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "RunId">>;
+}>;
+export type OrchestratorMcpThreadImportResult = typeof OrchestratorMcpThreadImportResult.Type;
+export declare const OrchestratorMcpThreadHandoffInput: Schema.Struct<{
+    readonly environmentId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+    readonly projectId: Schema.optional<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "ProjectId">>;
+    readonly continuationPrompt: Schema.optional<Schema.decodeTo<Schema.String, Schema.String, never, never>>;
+}>;
+export type OrchestratorMcpThreadHandoffInput = typeof OrchestratorMcpThreadHandoffInput.Type;
+export declare const OrchestratorMcpThreadHandoffResult: Schema.Struct<{
+    /** The user was asked; the thread moves only if they accept. */
+    readonly state: Schema.Literal<"proposed">;
+    /** The suggested environment, when one was named. */
+    readonly environmentId: Schema.NullOr<Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">>;
+    readonly label: Schema.NullOr<Schema.String>;
+    readonly message: Schema.String;
+}>;
+export type OrchestratorMcpThreadHandoffResult = typeof OrchestratorMcpThreadHandoffResult.Type;
 export declare const OrchestratorMcpEnvironmentLink: Schema.Struct<{
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
     readonly label: Schema.String;
@@ -759,6 +891,8 @@ export declare const OrchestratorMcpCapabilitiesResult: Schema.Struct<{
                 readonly values: Schema.$Array<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>>;
                 readonly default: Schema.optional<Schema.Union<readonly [Schema.decodeTo<Schema.String, Schema.String, never, never>, Schema.Boolean]>>;
             }>>>;
+            /** Set only on the user's favorite models. */
+            readonly favorite: Schema.optional<Schema.Literal<true>>;
         }>>;
         /** Models left out of `models`: unlisted visible models, or matches past the cap with `search`. */
         readonly omittedModels: Schema.optional<Schema.Int>;
@@ -1262,6 +1396,7 @@ export type OrchestratorMcpEnvironmentUnlinkInput = typeof OrchestratorMcpEnviro
 export declare const OrchestratorMcpEnvironmentUnlinkResult: Schema.Struct<{
     readonly environmentId: Schema.brand<Schema.decodeTo<Schema.String, Schema.String, never, never>, "EnvironmentId">;
     readonly removed: Schema.Boolean;
+    readonly endedThere: Schema.Boolean;
 }>;
 export type OrchestratorMcpEnvironmentUnlinkResult = typeof OrchestratorMcpEnvironmentUnlinkResult.Type;
 export declare const OrchestratorMcpDeleteScheduledTaskInput: Schema.Struct<{

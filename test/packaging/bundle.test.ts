@@ -63,7 +63,7 @@ beforeAll(async () => {
     format: "esm",
     platform: "node",
     logLevel: "silent",
-    external: ["esbuild"],
+    external: ["esbuild", "postcss", "@tailwindcss/*"],
     loader: { ".mjs": "ts" },
   });
   // Bundling moves import.meta.dirname; keep the scripts rooted at this checkout.
@@ -71,7 +71,7 @@ beforeAll(async () => {
   await writeFile(
     outfile,
     bundled.replace(
-      /(?:NodePath|NodePath2|path)\.resolve\(import\.meta\.dirname,\s*["']\.\.["']\)/g,
+      /(?:NodePath\d*|path)\.resolve\(import\.meta\.dirname,\s*["']\.\.["']\)/g,
       JSON.stringify(REPO_ROOT),
     ),
   );
@@ -290,6 +290,9 @@ describe("buildPlugin bundle", () => {
     }
 
     const webSource = await readFile(path.join(firstDir, "web.js"), "utf8");
+    expect(webSource).not.toMatch(/react-dom|createPortal|ReactDOM|<webview|Dynamic require of/);
+    expect(webSource).not.toMatch(/\bsessionStorage\b|rh-csrf|documentElement\.dataset/);
+    expect(webSource).toContain(".rh-web-root");
     const serverSource = await readFile(path.join(firstDir, "server.js"), "utf8");
     for (const spec of extractBareImports(webSource)) {
       expect(spec.startsWith("react-dom"), spec).toBe(false);
